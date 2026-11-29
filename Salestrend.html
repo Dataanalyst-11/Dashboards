@@ -3,31 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <title>Branch Sales Trend Dashboard</title>
-<!-- Authentication Guard Script -->
-<script>
-    (function() {
-        var FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
-        var loginTime = localStorage.getItem('loginTime');
-        var isAuthenticated = false;
-
-        if (loginTime) {
-            var timeElapsed = Date.now() - parseInt(loginTime);
-            if (timeElapsed < FIVE_DAYS_MS) {
-                isAuthenticated = true;
-            } else {
-                localStorage.removeItem('loginTime');
-            }
-        }
-
-        // If they aren't authenticated, kick them to the login portal
-        if (!isAuthenticated) {
-            // Get the path of the current page they tried to access (e.g., /Dashboards/Route.html)
-            var currentPath = window.location.pathname + window.location.search;
-            // Redirect to the main hub, adding a "?redirect=" parameter
-            window.location.href = 'https://dataanalyst-11.github.io/?redirect=' + encodeURIComponent(currentPath);
-        }
-    })();
-</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -374,6 +349,56 @@
     .company-toggle button { flex: 1; justify-content: center; padding: 10px 8px; font-size: 11px; }
     .connect-card { padding: 28px 22px; }
   }
+
+  /* ── May-to-current sales clusters ───────────────────────── */
+  .cluster-section { padding: 18px 32px 4px; }
+  .cluster-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .cluster-heading h2 { font-size:15px; color:#f1f5f9; font-weight:800; }
+  .cluster-period { font-size:11px; color:#94a3b8; }
+  .cluster-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .cluster-card { border:1px solid; border-radius:14px; padding:14px 16px; min-width:0; background:#172338; }
+  .cluster-card .cluster-card-name { font-size:11px; font-weight:900; letter-spacing:1px; text-transform:uppercase; }
+  .cluster-card .cluster-card-count { font-size:25px; font-weight:900; color:#f8fafc; margin-top:5px; }
+  .cluster-card .cluster-card-range { font-size:11px; margin-top:3px; opacity:.85; }
+  /* Strong, high-visibility cluster colours across summary cards, badges and matrix rows */
+  .cluster-blue { --cluster:#60a5fa; --cluster-bg:rgba(37,99,235,.34); --cluster-line:rgba(59,130,246,.95); }
+  .cluster-green { --cluster:#4ade80; --cluster-bg:rgba(22,163,74,.34); --cluster-line:rgba(34,197,94,.95); }
+  .cluster-yellow { --cluster:#fde047; --cluster-bg:rgba(234,179,8,.34); --cluster-line:rgba(250,204,21,.98); }
+  .cluster-orange { --cluster:#fdba74; --cluster-bg:rgba(249,115,22,.36); --cluster-line:rgba(251,146,60,.98); }
+  .cluster-card.cluster-blue,.cluster-card.cluster-green,.cluster-card.cluster-yellow,.cluster-card.cluster-orange {
+    border:2px solid var(--cluster-line);
+    background:linear-gradient(135deg,var(--cluster-bg),rgba(15,23,42,.72));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 5px 16px rgba(0,0,0,.18);
+  }
+  .cluster-card .cluster-card-name { color:var(--cluster); }
+  .cluster-card.cluster-blue .cluster-card-count,
+  .cluster-card.cluster-green .cluster-card-count,
+  .cluster-card.cluster-yellow .cluster-card-count,
+  .cluster-card.cluster-orange .cluster-card-count { text-shadow:0 1px 10px rgba(0,0,0,.35); }
+  .cluster-none { --cluster:#94a3b8; --cluster-bg:rgba(148,163,184,.10); --cluster-line:rgba(148,163,184,.35); }
+  .cluster-badge { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--cluster-line); background:var(--cluster-bg); color:var(--cluster); padding:4px 9px; border-radius:999px; font-size:10px; font-weight:900; letter-spacing:.45px; text-transform:uppercase; }
+  .cluster-dot { width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 8px currentColor; }
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-blue td { background:rgba(37,99,235,.25); }
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-green td { background:rgba(22,163,74,.25); }
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-yellow td { background:rgba(234,179,8,.25); }
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-orange td { background:rgba(249,115,22,.27); }
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-blue td.sticky-left,
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-blue td.sticky-right { background:rgba(37,99,235,.42); }
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-green td.sticky-left,
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-green td.sticky-right { background:rgba(22,163,74,.42); }
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-yellow td.sticky-left,
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-yellow td.sticky-right { background:rgba(234,179,8,.42); }
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-orange td.sticky-left,
+  .matrix-table tbody#matrixBody tr.cluster-row.cluster-orange td.sticky-right { background:rgba(249,115,22,.44); }
+  .matrix-table tbody#matrixBody tr.cluster-row:hover td { background:rgba(71,85,105,.28); }
+  .matrix-table td.avg-col { min-width:145px; }
+  .matrix-table thead th.avg-col { min-width:145px; }
+  .avg-main { color:#f8fafc; font-weight:900; font-size:12px; }
+  .avg-sub { color:#94a3b8; font-size:9px; margin-top:3px; }
+  @media (max-width:1250px) { .cluster-grid { grid-template-columns:1fr 1fr; } }
+  @media (max-width:900px) { .cluster-section { padding-left:18px; padding-right:18px; } }
+  @media (max-width:600px) { .cluster-grid { grid-template-columns:1fr 1fr; gap:8px; } .cluster-card { padding:11px; } .cluster-card .cluster-card-count { font-size:21px; } }
+
 </style>
 </head>
 
@@ -426,6 +451,19 @@
       <div class="stat-sub" id="kpiBestSub">in current scope</div>
     </div>
   </div>
+
+  <section class="cluster-section" aria-label="Branch sales clusters">
+    <div class="cluster-heading">
+      <h2>Branch Sales Clusters</h2>
+      <span class="cluster-period" id="clusterPeriod">Average monthly net sales · May to current</span>
+    </div>
+    <div class="cluster-grid" id="clusterSummary">
+      <div class="cluster-card cluster-blue"><div class="cluster-card-name">Blue · 25M+</div><div class="cluster-card-count">—</div><div class="cluster-card-range">Loading branches</div></div>
+      <div class="cluster-card cluster-green"><div class="cluster-card-name">Green · 15M–&lt;25M</div><div class="cluster-card-count">—</div><div class="cluster-card-range">Loading branches</div></div>
+      <div class="cluster-card cluster-yellow"><div class="cluster-card-name">Yellow · 10M–&lt;15M</div><div class="cluster-card-count">—</div><div class="cluster-card-range">Loading branches</div></div>
+      <div class="cluster-card cluster-orange"><div class="cluster-card-name">Orange · Below 10M</div><div class="cluster-card-count">—</div><div class="cluster-card-range">Loading branches</div></div>
+    </div>
+  </section>
 
   <div class="table-section">
     <div class="table-header">
@@ -932,6 +970,7 @@
     }
     const val = (b) => {
       if (key === "total") return b.total;
+      if (key === "clusterAvg") return branchClusterStats(b).average;
       const c = b.m.get(key);
       return c ? c.sales : null;
     };
@@ -984,13 +1023,15 @@
     monthKeys.forEach(mk => {
       hh += `<th class="sortable month-col" data-sort="${mk}" title="${monthLongLabel(mk)}">${monthLabel(mk)} <span class="sort-icon">▲</span></th>`;
     });
+    hh += `<th class="sortable avg-col" data-sort="clusterAvg" title="Average monthly sales from May to current month">May–Current Avg <span class="sort-icon">▲</span></th>`;
+    hh += `<th class="avg-col">Cluster</th>`;
     hh += `<th class="sortable sticky-right total-col" data-sort="total">Total <span class="sort-icon">▲</span></th>`;
     thead.innerHTML = hh;
     updateSortHeaders();
     syncHeadHeight();
 
     if (!rows.length) {
-      tbody.innerHTML = `<tr class="no-data-row"><td colspan="${monthKeys.length + 2}">No branch data found for the current filter</td></tr>`;
+      tbody.innerHTML = `<tr class="no-data-row"><td colspan="${monthKeys.length + 4}">No branch data found for the current filter</td></tr>`;
       renderMatrixFoot(rows);
       renderMatrixNote();
       buildFloatHeader();
@@ -1003,6 +1044,7 @@
 
     let html = "";
     rows.forEach(b => {
+      const cluster = branchClusterStats(b);
       const values = monthKeys.map(mk => { const c = b.m.get(mk); return c && c.days.size ? c.sales : null; });
       const valid = values.filter(v => v !== null);
       let yMap = null;
@@ -1033,8 +1075,10 @@
         prevVal = c.sales;
       });
 
+      rowHtml += `<td class="avg-col"><div class="avg-main">${cluster.months ? "KES " + formatCompact(cluster.average) : "—"}</div><div class="avg-sub">${cluster.months} month${cluster.months === 1 ? "" : "s"} counted</div></td>`;
+      rowHtml += `<td><span class="cluster-badge ${cluster.css}"><span class="cluster-dot"></span>${cluster.label}</span></td>`;
       rowHtml += `<td class="sticky-right"><div class="total-val">${formatFull(b.total)}</div><div class="total-days">${b.totalDays} days</div></td>`;
-      html += `<tr>${rowHtml}</tr>`;
+      html += `<tr class="cluster-row ${cluster.css}">${rowHtml}</tr>`;
     });
     tbody.innerHTML = html;
     renderMatrixFoot(rows);
@@ -1077,6 +1121,8 @@
       prevVal = values[i];
     });
 
+    html += `<td class="avg-col"><div class="avg-main">—</div><div class="avg-sub">branch average</div></td><td><span class="avg-sub">—</span></td>`;
+
     const lastIdx = hasData.lastIndexOf(true);
     let prevIdx = -1;
     for (let i = lastIdx - 1; i >= 0; i--) { if (hasData[i]) { prevIdx = i; break; } }
@@ -1107,6 +1153,43 @@
 
   function escapeHtml(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* ── May-to-current branch sales classification ─────────── */
+  const CLUSTER_DEFS = {
+    blue:   { label: "Blue",   min: 25000000, css: "cluster-blue", range: "KES 25M and above" },
+    green:  { label: "Green",  min: 15000000, css: "cluster-green", range: "KES 15M to below 25M" },
+    yellow: { label: "Yellow", min: 10000000, css: "cluster-yellow", range: "KES 10M to below 15M" },
+    orange: { label: "Orange", min: 0,        css: "cluster-orange", range: "Below KES 10M" }
+  };
+
+  function branchClusterStats(branch) {
+    const now = new Date();
+    const startMk = `${now.getFullYear()}-05`;
+    const endMk = currentMonthKey();
+    let sales = 0, months = 0;
+    monthKeys.forEach(mk => {
+      if (mk < startMk || mk > endMk) return;
+      const c = branch.m.get(mk);
+      // Count only months for which the branch has actual reporting records.
+      if (c && c.days && c.days.size > 0) { sales += c.sales; months++; }
+    });
+    const average = months ? sales / months : 0;
+    if (!months) return { sales, months, average, key: "none", label: "No data", css: "cluster-none", range: "No May-to-current records" };
+    const key = average >= 25000000 ? "blue" : average >= 15000000 ? "green" : average >= 10000000 ? "yellow" : "orange";
+    return { sales, months, average, key, ...CLUSTER_DEFS[key] };
+  }
+
+  function renderClusterSummary() {
+    const counts = { blue: 0, green: 0, yellow: 0, orange: 0, none: 0 };
+    monthlyRows.forEach(b => { counts[branchClusterStats(b).key]++; });
+    const cards = ["blue", "green", "yellow", "orange"].map(key => {
+      const d = CLUSTER_DEFS[key];
+      return `<div class="cluster-card ${d.css}"><div class="cluster-card-name">${d.label} Cluster</div><div class="cluster-card-count">${counts[key]}</div><div class="cluster-card-range">${d.range}</div></div>`;
+    }).join("");
+    document.getElementById("clusterSummary").innerHTML = cards;
+    const now = new Date();
+    document.getElementById("clusterPeriod").textContent = `Average monthly net sales · May ${now.getFullYear()} to ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} (month-to-date included) · ${counts.none} branch(es) without period data`;
   }
 
   /* ── Sorting UI ──────────────────────────────────────────── */
@@ -1614,7 +1697,7 @@
     const esc = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const header = ["Branch", "Code"];
     monthKeys.forEach(mk => { header.push(monthLongLabel(mk) + " Sales", monthLongLabel(mk) + " Days"); });
-    header.push("Total Sales", "Total Days");
+    header.push("May-to-Current Average Monthly Sales", "Sales Cluster", "Total Sales", "Total Days");
 
     const lines = [header.map(esc).join(",")];
 
@@ -1625,7 +1708,7 @@
       rows.forEach(b => { const c = b.m.get(mk); if (c && c.days.size) s += c.sales; });
       totRow.push(Math.round(s), "");
     });
-    totRow.push(Math.round(rows.reduce((s, b) => s + b.total, 0)), "");
+    totRow.push("", "", Math.round(rows.reduce((s, b) => s + b.total, 0)), "");
     lines.push(totRow.map(esc).join(","));
 
     rows.forEach(b => {
@@ -1634,7 +1717,8 @@
         const c = b.m.get(mk);
         row.push(c && c.days.size ? Math.round(c.sales) : "", c && c.days.size ? c.days.size : "");
       });
-      row.push(Math.round(b.total), b.totalDays);
+      const cluster = branchClusterStats(b);
+      row.push(cluster.months ? Math.round(cluster.average) : "", cluster.months ? cluster.label : "No data", Math.round(b.total), b.totalDays);
       lines.push(row.map(esc).join(","));
     });
 
@@ -1751,6 +1835,7 @@
       }
 
       buildBranchSelect();
+      renderClusterSummary();
       renderKPIs();
       renderMatrix();
       renderAnalytics();
@@ -1767,6 +1852,7 @@
 
   function refreshFromCachedData() {
     if (!monthlyRows.length) return;
+    renderClusterSummary();
     renderKPIs();
     renderMatrix();
     renderAnalytics();
