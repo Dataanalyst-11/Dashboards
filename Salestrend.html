@@ -452,18 +452,7 @@
     </div>
   </div>
 
-  <section class="cluster-section" aria-label="Branch sales clusters">
-    <div class="cluster-heading">
-      <h2>Branch Sales Clusters</h2>
-      <span class="cluster-period" id="clusterPeriod">Average monthly net sales · May to current</span>
-    </div>
-    <div class="cluster-grid" id="clusterSummary">
-      <div class="cluster-card cluster-blue"><div class="cluster-card-name">Blue · 25M+</div><div class="cluster-card-count">—</div><div class="cluster-card-range">Loading branches</div></div>
-      <div class="cluster-card cluster-green"><div class="cluster-card-name">Green · 15M–&lt;25M</div><div class="cluster-card-count">—</div><div class="cluster-card-range">Loading branches</div></div>
-      <div class="cluster-card cluster-yellow"><div class="cluster-card-name">Yellow · 10M–&lt;15M</div><div class="cluster-card-count">—</div><div class="cluster-card-range">Loading branches</div></div>
-      <div class="cluster-card cluster-orange"><div class="cluster-card-name">Orange · Below 10M</div><div class="cluster-card-count">—</div><div class="cluster-card-range">Loading branches</div></div>
-    </div>
-  </section>
+
 
   <div class="table-section">
     <div class="table-header">
@@ -1181,15 +1170,7 @@
   }
 
   function renderClusterSummary() {
-    const counts = { blue: 0, green: 0, yellow: 0, orange: 0, none: 0 };
-    monthlyRows.forEach(b => { counts[branchClusterStats(b).key]++; });
-    const cards = ["blue", "green", "yellow", "orange"].map(key => {
-      const d = CLUSTER_DEFS[key];
-      return `<div class="cluster-card ${d.css}"><div class="cluster-card-name">${d.label} Cluster</div><div class="cluster-card-count">${counts[key]}</div><div class="cluster-card-range">${d.range}</div></div>`;
-    }).join("");
-    document.getElementById("clusterSummary").innerHTML = cards;
-    const now = new Date();
-    document.getElementById("clusterPeriod").textContent = `Average monthly net sales · May ${now.getFullYear()} to ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()} (month-to-date included) · ${counts.none} branch(es) without period data`;
+    // Branch cluster summary cards have been removed from the dashboard.
   }
 
   /* ── Sorting UI ──────────────────────────────────────────── */
