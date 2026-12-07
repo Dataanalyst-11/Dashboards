@@ -902,7 +902,18 @@
   const ID_KITENGEELA = "orgbranch-68455bea76bd774c32f031cc";
   const ID_KITUI = "orgbranch-6850015d7d3c6f75c8c1d680";
 
+  // Helper: true only for wholesale branches (i.e. NOT semi-wholesale, retail, or high-value retail).
+  function isWholesaleBranchId(branchId) {
+    return !SEMI_WHOLESALE_BRANCH_IDS.has(branchId) && !HIGH_VALUE_RETAIL_IDS.has(branchId) && !RETAIL_BRANCH_IDS.has(branchId);
+  }
+
   function getTargetMultiplier(dateStr, branchId) {
+    // Special target multipliers (daily reductions + last-weekday double gifting)
+    // apply ONLY to wholesale branches.  Semi-wholesale and retail branches
+    // always use their fixed/set targets (150K / 80K / 50K) — no special
+    // multiplier and no "SPECIAL TARGET / DOUBLE GIFTING ACTIVE" badge.
+    if (!isWholesaleBranchId(branchId)) return 1;
+
     const dateSelectVal = document.getElementById("dateSelect").value;
     const todayStr = formatDate(getToday());
     if (dateSelectVal !== "today" || dateStr !== todayStr) return 1;
@@ -976,10 +987,8 @@
       const name = String(row.orgBranchName || row.branchName || branchNames[row.orgBranchId] || '').trim();
       if (!name) continue;
       const branchId = row.orgBranchId || getBranchIdByName(name);
+      // Non-wholesale branches use the raw API target — no set-target overrides.
       let target = Number(getSalesTarget(row)) || 0;
-      if (SEMI_WHOLESALE_BRANCH_IDS.has(branchId)) target = 150000;
-      else if (HIGH_VALUE_RETAIL_IDS.has(branchId)) target = 80000;
-      else if (RETAIL_BRANCH_IDS.has(branchId)) target = 50000;
       const netSales = Number(getNetSales(row)) || 0;
       const key = name.toLowerCase().trim();
       if (!branchStats.has(key)) branchStats.set(key, { name, totalTarget: 0, totalNetSales: 0, fromBranchPerf: true });
@@ -996,10 +1005,8 @@
       const key = name.toLowerCase().trim();
       if (branchStats.has(key) && branchStats.get(key).fromBranchPerf) continue;
       const branchId = getBranchIdFromRow(row);
+      // Non-wholesale branches use the raw API target — no set-target overrides.
       let target = Number(getSalesTarget(row)) || 0;
-      if (SEMI_WHOLESALE_BRANCH_IDS.has(branchId)) target = 150000;
-      else if (HIGH_VALUE_RETAIL_IDS.has(branchId)) target = 80000;
-      else if (RETAIL_BRANCH_IDS.has(branchId)) target = 50000;
       const netSales = Number(getNetSales(row)) || 0;
       if (!branchStats.has(key)) branchStats.set(key, { name, totalTarget: 0, totalNetSales: 0, fromBranchPerf: false });
       const s = branchStats.get(key);
@@ -1029,9 +1036,7 @@
     const key = String(name || "").toLowerCase().trim();
     const incData = increments[key];
     if (incData && incData.hasData) return incData.newDailyTarget;
-    if (SEMI_WHOLESALE_BRANCH_IDS.has(branchId)) return 150000;
-    if (HIGH_VALUE_RETAIL_IDS.has(branchId)) return 80000;
-    if (RETAIL_BRANCH_IDS.has(branchId)) return 50000;
+    // Non-wholesale branches use the raw API target — no set-target overrides.
     return Number(originalApiTarget) || 0;
   }
 
@@ -1210,15 +1215,16 @@
       const newDailyTarget = getNewDailyTarget(name, branchId, originalApiTarget);
       const multiplier = getTargetMultiplier(date, branchId);
       d.originalApiTarget += Number(originalApiTarget) || 0;
+      // All branches use the raw API target as the base.  Wholesale branches
+      // additionally apply the special-day multiplier (getTargetMultiplier
+      // returns 1 for non-wholesale branches, so their effective target is
+      // exactly the raw API target).
       if (useNewTarget) {
         d.baseTarget += newDailyTarget;
-        if (SEMI_WHOLESALE_BRANCH_IDS.has(branchId) || HIGH_VALUE_RETAIL_IDS.has(branchId) || RETAIL_BRANCH_IDS.has(branchId)) d.effectiveTarget += newDailyTarget;
-        else d.effectiveTarget += (Number(originalApiTarget) || 0) * multiplier;
+        d.effectiveTarget += (Number(originalApiTarget) || 0) * multiplier;
       } else {
-        if (SEMI_WHOLESALE_BRANCH_IDS.has(branchId)) { d.baseTarget += 150000; d.effectiveTarget += 150000; }
-        else if (HIGH_VALUE_RETAIL_IDS.has(branchId)) { d.baseTarget += 80000; d.effectiveTarget += 80000; }
-        else if (RETAIL_BRANCH_IDS.has(branchId)) { d.baseTarget += 50000; d.effectiveTarget += 50000; }
-        else { d.baseTarget += Number(originalApiTarget) || 0; d.effectiveTarget += (Number(originalApiTarget) || 0) * multiplier; }
+        d.baseTarget += Number(originalApiTarget) || 0;
+        d.effectiveTarget += (Number(originalApiTarget) || 0) * multiplier;
       }
       d.netSales += Number(netSales) || 0;
     }
