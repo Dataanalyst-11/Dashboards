@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -256,38 +257,6 @@ td.center input{width:16px;height:16px;accent-color:var(--orange)}
 .legend .item{display:flex;align-items:center;gap:7px}
 .legend .sw{width:9px;height:9px;border-radius:3px}
 
-
-/* FIREBASE AUTHENTICATION */
-#trackerApp[hidden]{display:none!important}
-.auth-screen{
- max-width:460px;margin:8vh auto;padding:28px;
- background:white;border:1px solid var(--line);border-radius:var(--radius);
- box-shadow:var(--shadow);
-}
-.auth-screen h2{margin:0 0 8px;font-size:22px}
-.auth-screen p{color:var(--muted);font-size:13px;line-height:1.5}
-.auth-screen label{display:block;margin:14px 0 6px;font-size:12px;font-weight:800}
-.auth-screen input{
- width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;
- background:white;font-size:13px;
-}
-.auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.auth-actions button,.account-bar button{
- border:0;border-radius:9px;padding:11px 15px;font-size:12px;font-weight:800;
-}
-.auth-actions .sign-in{background:#0f172a;color:white}
-.auth-actions .register{background:#f97316;color:white}
-.auth-message{min-height:18px;margin-top:12px!important;font-weight:700}
-.auth-message.error{color:#dc2626}
-.auth-message.success{color:#16a34a}
-.account-bar{
- display:flex;justify-content:space-between;align-items:center;gap:12px;
- flex-wrap:wrap;margin-bottom:14px;padding:11px 14px;background:white;
- border:1px solid var(--line);border-radius:12px;font-size:12px;
-}
-.account-bar strong{overflow-wrap:anywhere}
-.account-bar button{background:#0f172a;color:white}
-
 /* RESPONSIVE */
 @media(max-width:1150px){
  .layout{grid-template-columns:1fr}
@@ -314,27 +283,7 @@ td.center input{width:16px;height:16px;accent-color:var(--orange)}
 </head>
 
 <body>
-<section class="auth-screen" id="authGate">
- <h2>Task Tracker Sign In</h2>
- <p>Sign in to access your task priority tracker. If you are new, create an account using your email address.</p>
- <form id="authForm">
-  <label for="authEmail">Email address</label>
-  <input type="email" id="authEmail" autocomplete="email" required>
-  <label for="authPassword">Password</label>
-  <input type="password" id="authPassword" autocomplete="current-password" minlength="6" required>
-  <div class="auth-actions">
-   <button class="sign-in" type="submit" id="signInButton">Sign In</button>
-   <button class="register" type="button" id="registerButton">Create Account</button>
-  </div>
- </form>
- <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
-</section>
-
-<div class="container" id="trackerApp" hidden>
- <div class="account-bar">
-  <span>Signed in as: <strong id="authUserEmail"></strong></span>
-  <button type="button" id="signOutButton">Sign Out</button>
- </div>
+<div class="container">
 
 <!-- MAIN HEADER -->
 <header class="topbar">
@@ -524,39 +473,9 @@ td.center input{width:16px;height:16px;accent-color:var(--orange)}
 
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-
 <script>
 (function(){
 'use strict';
-
-/* ==========================================
-   FIREBASE AUTHENTICATION — STAGE 1
-========================================== */
-
-const firebaseConfig = {
- apiKey: "AIzaSyC-OqQavy4b_jxt_OEK1XRZjsaV6o2VRnY",
- authDomain: "task-manager-b2508.firebaseapp.com",
- projectId: "task-manager-b2508",
- storageBucket: "task-manager-b2508.firebasestorage.app",
- messagingSenderId: "98177901384",
- appId: "1:98177901384:web:35175944ce7edb8078497d",
- measurementId: "G-HDDDJVEZ1X"
-};
-
-if (!firebase.apps.length) {
- firebase.initializeApp(firebaseConfig);
-}
-const auth = firebase.auth();
-
-function setAuthMessage(message, type){
- const el=document.getElementById('authMessage');
- el.textContent=message;
- el.className='auth-message'+(type?' '+type:'');
-}
-
-
 
 /* ==========================================
    CONFIGURATION
@@ -1233,76 +1152,13 @@ $('printButton').addEventListener('click',()=>window.print());
    START APPLICATION
 ========================================== */
 
-/* ==========================================
-   FIREBASE AUTHENTICATION EVENTS
-========================================== */
+renderAll();
 
-$('authForm').addEventListener('submit',async function(event){
- event.preventDefault();
- const email=$('authEmail').value.trim();
- const password=$('authPassword').value;
- setAuthMessage('Signing in...');
-
- try{
-  await auth.signInWithEmailAndPassword(email,password);
-  setAuthMessage('Sign-in successful.','success');
- }catch(error){
-  console.error('Firebase sign-in error:',error);
-  setAuthMessage(error.message||'Unable to sign in. Please check your details.','error');
- }
-});
-
-$('registerButton').addEventListener('click',async function(){
- const email=$('authEmail').value.trim();
- const password=$('authPassword').value;
-
- if(!email||!password){
-  setAuthMessage('Enter your email address and password first.','error');
-  return;
- }
- if(password.length<6){
-  setAuthMessage('Password must contain at least 6 characters.','error');
-  return;
- }
-
- setAuthMessage('Creating your account...');
- try{
-  await auth.createUserWithEmailAndPassword(email,password);
-  setAuthMessage('Account created successfully.','success');
- }catch(error){
-  console.error('Firebase registration error:',error);
-  setAuthMessage(error.message||'Unable to create account.','error');
- }
-});
-
-$('signOutButton').addEventListener('click',async function(){
- try{
-  await auth.signOut();
- }catch(error){
-  console.error('Firebase sign-out error:',error);
-  setBackupStatus('Sign-out failed: '+error.message,'error');
- }
-});
-
-auth.onAuthStateChanged(function(user){
- if(user){
-  $('authGate').hidden=true;
-  $('trackerApp').hidden=false;
-  $('authUserEmail').textContent=user.email||'Authenticated user';
-  renderAll();
-
-  if(localStorage.getItem(STORAGE_KEY)!==null){
-   setBackupStatus('Signed in. Existing browser-saved tasks are loaded.','success');
-  }else{
-   setBackupStatus('Signed in. Automatic browser saving is enabled.','success');
-  }
- }else{
-  $('trackerApp').hidden=true;
-  $('authGate').hidden=false;
-  $('authPassword').value='';
-  setAuthMessage('Please sign in to continue.');
- }
-});
+if(localStorage.getItem(STORAGE_KEY)!==null){
+ setBackupStatus('Previously saved tasks restored.','success');
+}else{
+ setBackupStatus('Automatic saving enabled.','success');
+}
 
 })();
 </script>
