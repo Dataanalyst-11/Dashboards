@@ -11,344 +11,6 @@
 
 <style>
 :root {
-  --navy: #10243a;
-  --blue: #1765a8;
-  --gold: #d5a928;
-  --green: #159b70;
-  --bg: #edf2f7;
-  --white: #ffffff;
-  --text: #243447;
-  --muted: #64748b;
-  --border: #dce4ed;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-}
-
-header {
-  background: var(--navy);
-  color: white;
-  padding: 23px 30px;
-  border-bottom: 5px solid var(--gold);
-}
-
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-header h1 {
-  font-size: 25px;
-  margin: 0;
-  letter-spacing: 1px;
-}
-
-header p {
-  margin: 7px 0 0;
-  color: #cbd5e1;
-  font-size: 13px;
-}
-
-.connection {
-  font-size: 12px;
-  font-weight: bold;
-  color: #fbbf24;
-}
-
-.connection.online {
-  color: #86efac;
-}
-
-.connection.error {
-  color: #fca5a5;
-}
-
-.container {
-  max-width: 1900px;
-  padding: 22px;
-  margin: auto;
-}
-
-.section-title {
-  font-size: 18px;
-  margin: 0 0 18px;
-  font-weight: bold;
-}
-
-.filters {
-  background: white;
-  border-radius: 10px;
-  padding: 22px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(150px, 1fr));
-  gap: 16px;
-  box-shadow: 0 2px 8px #0f172a0b;
-  margin-bottom: 22px;
-}
-
-.field label {
-  display: block;
-  font-size: 12px;
-  font-weight: bold;
-  color: var(--muted);
-  margin-bottom: 9px;
-  text-transform: uppercase;
-}
-
-input, select {
-  width: 100%;
-  height: 43px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0 12px;
-  font-size: 14px;
-  color: var(--text);
-  background: white;
-  outline: none;
-}
-
-input:focus, select:focus {
-  border-color: var(--blue);
-}
-
-.button-group {
-  display: flex;
-  align-items: end;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-button {
-  border: none;
-  border-radius: 6px;
-  padding: 13px 17px;
-  font-size: 12px;
-  font-weight: bold;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: .2s;
-}
-
-button:hover {
-  opacity: .85;
-  transform: translateY(-1px);
-}
-
-.primary {
-  background: var(--blue);
-  color: white;
-}
-
-.secondary {
-  background: #e8edf3;
-  color: var(--navy);
-}
-
-.gold {
-  background: var(--gold);
-  color: #172033;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 22px;
-}
-
-.card {
-  background: white;
-  border-radius: 9px;
-  padding: 23px;
-  border-left: 5px solid var(--blue);
-  box-shadow: 0 2px 8px #0f172a0b;
-}
-
-.card:nth-child(2) {
-  border-left-color: var(--gold);
-}
-
-.card:nth-child(3) {
-  border-left-color: var(--green);
-}
-
-.card label {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: bold;
-  margin-bottom: 11px;
-}
-
-.card strong {
-  font-size: 27px;
-  color: var(--navy);
-}
-
-.table-panel {
-  background: white;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px #0f172a0b;
-}
-
-.table-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 21px;
-  flex-wrap: wrap;
-}
-
-.table-heading h2 {
-  font-size: 18px;
-  margin: 0;
-  color: var(--navy);
-}
-
-.table-heading span {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.table-scroll {
-  width: 100%;
-  overflow: auto;
-  max-height: 68vh;
-}
-
-table {
-  width: 100%;
-  min-width: 1250px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 12px;
-}
-
-thead th {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--navy);
-  color: white;
-  padding: 16px 12px;
-  text-align: center;
-  white-space: nowrap;
-  border-right: 1px solid #ffffff18;
-  cursor: pointer;
-}
-
-thead th:hover {
-  background: #1d4265;
-}
-
-tbody td {
-  padding: 13px 12px;
-  text-align: right;
-  border-bottom: 1px solid #edf1f5;
-  white-space: nowrap;
-}
-
-tbody td:first-child {
-  text-align: center;
-}
-
-tbody td:nth-child(2) {
-  text-align: left;
-  font-weight: bold;
-  color: var(--navy);
-}
-
-tbody tr:nth-child(even) {
-  background: #f8fafc;
-}
-
-tbody tr:hover {
-  background: #eaf3fc;
-}
-
-tfoot td {
-  position: sticky;
-  bottom: 0;
-  z-index: 4;
-  background: #e7edf5;
-  border-top: 2px solid var(--navy);
-  padding: 15px 12px;
-  font-weight: bold;
-  text-align: right;
-  white-space: nowrap;
-}
-
-tfoot td:first-child {
-  text-align: center;
-}
-
-tfoot td:nth-child(2) {
-  text-align: left;
-}
-
-.empty {
-  text-align: center !important;
-  padding: 55px 15px !important;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.error-row {
-  color: #b91c1c;
-}
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 17px 5px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-@media(max-width: 900px) {
-  .filters {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .cards {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media(max-width: 550px) {
-  .filters {
-    grid-template-columns: 1fr;
-  }
-
-  header {
-    padding: 20px;
-  }
-
-  .container {
-    padding: 12px;
-  }
-}
-  
-/* ==========================================
-   KENYA SPRINGS - GEOMETRIC COLOR BLOCK THEME
-   ========================================== */
-
-:root {
   --navy: #102D50;
   --blue: #1769C2;
   --gold: #F4C430;
@@ -360,14 +22,23 @@ tfoot td:nth-child(2) {
   --border: #D8E1EF;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background:
-    linear-gradient(135deg, #E5EDFC 0%, #F5F7FC 55%, #E4F5F3 100%);
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  background: linear-gradient(
+    135deg,
+    #E5EDFC 0%,
+    #F5F7FC 55%,
+    #E4F5F3 100%
+  );
   position: relative;
   overflow-x: hidden;
 }
-
-/* Decorative geometric background blocks */
 
 body::before {
   content: "";
@@ -406,6 +77,7 @@ header {
   background: #102D50;
   border-bottom: 7px solid #F4C430;
   padding: 34px 30px;
+  color: white;
 }
 
 header::before {
@@ -432,34 +104,87 @@ header::after {
   z-index: -1;
 }
 
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
 header h1 {
   font-size: 29px;
   letter-spacing: 1.5px;
   font-weight: 900;
+  margin: 0;
 }
 
 header p {
   color: #D7E8FA;
   letter-spacing: .5px;
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+
+.connection {
+  font-size: 12px;
+  font-weight: bold;
+  color: #FBBF24;
+}
+
+.connection.online {
+  color: #86EFAC;
+}
+
+.connection.error {
+  color: #FCA5A5;
 }
 
 .container {
   position: relative;
   z-index: 1;
+  max-width: 1900px;
+  padding: 22px;
+  margin: auto;
 }
 
-/* Filter panel */
+.section-title {
+  font-size: 18px;
+  margin: 0 0 18px;
+  font-weight: bold;
+}
 
 .filters {
+  background: white;
   border-radius: 12px;
   border-top: 5px solid #1769C2;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 16px;
   box-shadow: 0 8px 25px #102D5012;
-  background: white;
+  margin-bottom: 22px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--muted);
+  margin-bottom: 9px;
+  text-transform: uppercase;
 }
 
 input, select {
+  width: 100%;
+  height: 43px;
   border: 1px solid #CCD8E9;
   border-radius: 7px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--text);
+  background: white;
+  outline: none;
 }
 
 input:focus, select:focus {
@@ -467,7 +192,28 @@ input:focus, select:focus {
   box-shadow: 0 0 0 3px #1769C220;
 }
 
-/* Vibrant buttons */
+.button-group {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: none;
+  border-radius: 6px;
+  padding: 13px 17px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .2s;
+}
+
+button:hover {
+  opacity: .85;
+  transform: translateY(-1px);
+}
 
 .primary {
   background: #1769C2;
@@ -484,10 +230,11 @@ input:focus, select:focus {
   color: #102D50;
 }
 
-/* Geometric KPI cards */
-
 .cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 18px;
+  margin-bottom: 22px;
 }
 
 .card {
@@ -539,38 +286,75 @@ input:focus, select:focus {
   color: #102D50;
 }
 
+.card label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 11px;
+}
+
 .card strong {
   font-size: 32px;
   font-weight: 900;
 }
 
-/* Sales table panel */
-
 .table-panel {
+  background: white;
   border-radius: 12px;
   box-shadow: 0 8px 25px #102D5015;
   border-top: 5px solid #F4C430;
+  overflow: hidden;
 }
 
 .table-heading {
-  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   padding: 25px;
+  flex-wrap: wrap;
+  background: white;
 }
 
 .table-heading h2 {
+  font-size: 18px;
+  margin: 0;
   color: #102D50;
   font-weight: 900;
   letter-spacing: .4px;
 }
 
-/* Geometric navy table header */
+.table-heading span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.table-scroll {
+  width: 100%;
+  overflow: auto;
+  max-height: 68vh;
+}
+
+table {
+  width: 100%;
+  min-width: 1250px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
 
 thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   background: #102D50;
-  border-bottom: 4px solid #F4C430;
+  color: white;
   padding: 19px 12px;
-  font-size: 12px;
-  letter-spacing: .5px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 4px solid #F4C430;
+  border-right: 1px solid #ffffff18;
+  cursor: pointer;
 }
 
 thead th:nth-child(3n+1) {
@@ -585,7 +369,22 @@ thead th:hover {
   background: #00A88F;
 }
 
-/* Clean alternating rows */
+tbody td {
+  padding: 15px 12px;
+  text-align: right;
+  border-bottom: 1px solid #DCE5F0;
+  white-space: nowrap;
+}
+
+tbody td:first-child {
+  text-align: center;
+}
+
+tbody td:nth-child(2) {
+  text-align: left;
+  font-weight: bold;
+  color: var(--navy);
+}
 
 tbody tr:nth-child(even) {
   background: #EEF4FC;
@@ -599,45 +398,81 @@ tbody tr:hover {
   background: #D8EAFB;
 }
 
-tbody td {
-  border-bottom: 1px solid #DCE5F0;
-  padding: 15px 12px;
-}
-
-/* Grand totals */
-
 tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
   background: #F4C430;
   color: #102D50;
   border-top: 4px solid #1769C2;
-  font-weight: 900;
   padding: 17px 12px;
+  font-weight: 900;
+  text-align: right;
+  white-space: nowrap;
 }
 
-/* Footer */
+tfoot td:first-child {
+  text-align: center;
+}
+
+tfoot td:nth-child(2) {
+  text-align: left;
+}
+
+.empty {
+  text-align: center !important;
+  padding: 55px 15px !important;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.error-row {
+  color: #B91C1C;
+}
 
 .footer {
-  background: #102D50;
-  color: white;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
   padding: 17px 20px;
+  color: white;
+  font-size: 11px;
+  background: #102D50;
   margin-top: 18px;
   border-left: 7px solid #F4C430;
   border-radius: 5px;
 }
 
-/* Responsive */
+@media(max-width: 900px) {
+  .filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
-@media(max-width: 768px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width: 550px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  header {
+    padding: 20px;
+  }
+
   header h1 {
     font-size: 21px;
   }
 
-  .card strong {
-    font-size: 27px;
+  .container {
+    padding: 12px;
   }
 
-  .table-scroll {
-    max-height: 65vh;
+  .card strong {
+    font-size: 27px;
   }
 }
 </style>
@@ -663,6 +498,20 @@ tfoot td {
   <h2 class="section-title">SALES FILTERS</h2>
 
   <div class="filters">
+
+    <!-- DATE PRESETS -->
+    <div class="field">
+      <label>Date Preset</label>
+      <select id="datePreset">
+        <option value="CUSTOM">CUSTOM RANGE</option>
+        <option value="TODAY">TODAY</option>
+        <option value="YESTERDAY">YESTERDAY</option>
+        <option value="LAST_7_DAYS">LAST 7 DAYS</option>
+        <option value="LAST_30_DAYS">LAST 30 DAYS</option>
+        <option value="LAST_60_DAYS">LAST 60 DAYS</option>
+        <option value="LAST_90_DAYS">LAST 90 DAYS</option>
+      </select>
+    </div>
 
     <div class="field">
       <label>From Date</label>
@@ -725,7 +574,7 @@ tfoot td {
     </div>
 
     <div class="card">
-      <label>BRANCHES </label>
+      <label>BRANCHES</label>
       <strong id="branchCount">0</strong>
     </div>
 
@@ -810,11 +659,6 @@ let sortColumn = -1;
 let sortAscending = true;
 let loading = false;
 
-
-/************************************************************
- * ELEMENTS
- ************************************************************/
-
 const $ = id => document.getElementById(id);
 
 
@@ -827,7 +671,6 @@ function setStatus(message, type = "") {
   const element = $("connectionStatus");
 
   element.textContent = message;
-
   element.className = "connection " + type;
 
 }
@@ -1127,12 +970,115 @@ function formatNumber(value) {
 
 
 /************************************************************
+ * DATE PRESETS
+ ************************************************************/
+
+function formatDateInput(date) {
+
+  const year = date.getFullYear();
+
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+
+}
+
+
+function applyDatePreset(preset) {
+
+  const today = new Date();
+
+  today.setHours(0, 0, 0, 0);
+
+  let start;
+  let end = new Date(today);
+
+  switch (preset) {
+
+    case "TODAY":
+
+      start = new Date(today);
+
+      break;
+
+
+    case "YESTERDAY":
+
+      start = new Date(today);
+
+      start.setDate(start.getDate() - 1);
+
+      end = new Date(start);
+
+      break;
+
+
+    case "LAST_7_DAYS":
+
+      start = new Date(today);
+
+      start.setDate(start.getDate() - 6);
+
+      break;
+
+
+    case "LAST_30_DAYS":
+
+      start = new Date(today);
+
+      start.setDate(start.getDate() - 29);
+
+      break;
+
+
+    case "LAST_60_DAYS":
+
+      start = new Date(today);
+
+      start.setDate(start.getDate() - 59);
+
+      break;
+
+
+    case "LAST_90_DAYS":
+
+      start = new Date(today);
+
+      start.setDate(start.getDate() - 89);
+
+      break;
+
+
+    case "CUSTOM":
+
+    default:
+
+      // Do not overwrite manually selected dates.
+      return;
+
+  }
+
+
+  $("fromDate").value = formatDateInput(start);
+
+  $("toDate").value = formatDateInput(end);
+
+  // Automatically apply the selected date range.
+  applyFilters();
+
+}
+
+
+/************************************************************
  * APPLY FILTERS
  ************************************************************/
 
 function applyFilters() {
 
   const from = $("fromDate").value;
+
   const to = $("toDate").value;
 
   const branch = $("branchFilter").value;
@@ -1157,6 +1103,7 @@ function applyFilters() {
     const branchName =
       String(record["BRANCHES"]).trim();
 
+
     if (fromTime !== null) {
 
       if (!date || date.getTime() < fromTime) {
@@ -1164,6 +1111,7 @@ function applyFilters() {
       }
 
     }
+
 
     if (toTime !== null) {
 
@@ -1173,9 +1121,11 @@ function applyFilters() {
 
     }
 
+
     if (branch && branchName !== branch) {
       return false;
     }
+
 
     if (
       search &&
@@ -1183,6 +1133,7 @@ function applyFilters() {
     ) {
       return false;
     }
+
 
     return true;
 
@@ -1205,13 +1156,19 @@ function applyFilters() {
 
 function resetFilters() {
 
+  $("datePreset").value = "CUSTOM";
+
   $("fromDate").value = "";
+
   $("toDate").value = "";
 
   $("branchFilter").value = "";
+
   $("searchInput").value = "";
 
   sortColumn = -1;
+
+  sortAscending = true;
 
   applyFilters();
 
@@ -1225,12 +1182,15 @@ function resetFilters() {
 function renderTable() {
 
   const body = $("tableBody");
+
   const foot = $("tableFoot");
 
   body.innerHTML = "";
+
   foot.innerHTML = "";
 
   const totals = Array(7).fill(0);
+
 
   filteredData.forEach(record => {
 
@@ -1268,16 +1228,20 @@ function renderTable() {
   if (filteredData.length === 0) {
 
     const tr = document.createElement("tr");
+
     const td = document.createElement("td");
 
     td.colSpan = 9;
+
     td.className = "empty";
+
     td.textContent =
       allData.length === 0
         ? "NO SALES RECORDS RECEIVED FROM GOOGLE SHEETS"
         : "NO RECORDS FOUND FOR THE SELECTED FILTERS";
 
     tr.appendChild(td);
+
     body.appendChild(tr);
 
   }
@@ -1287,12 +1251,18 @@ function renderTable() {
   const totalRow = document.createElement("tr");
 
   const label1 = document.createElement("td");
+
   label1.textContent = "";
+
   totalRow.appendChild(label1);
 
+
   const label2 = document.createElement("td");
+
   label2.textContent = "GRAND TOTAL";
+
   totalRow.appendChild(label2);
+
 
   totals.forEach(number => {
 
@@ -1313,6 +1283,7 @@ function renderTable() {
 
   $("recordCount").textContent =
     formatNumber(filteredData.length);
+
 
   const uniqueBranches = new Set(
     filteredData.map(record =>
@@ -1345,13 +1316,16 @@ function sortRecords() {
   filteredData.sort((a,b) => {
 
     let x = a[header];
+
     let y = b[header];
 
     let comparison = 0;
 
+
     if (sortColumn === 0) {
 
       x = parseDate(x)?.getTime() ?? 0;
+
       y = parseDate(y)?.getTime() ?? 0;
 
       comparison = x - y;
@@ -1387,6 +1361,7 @@ function handleSort(column) {
   } else {
 
     sortColumn = column;
+
     sortAscending = true;
 
   }
@@ -1412,6 +1387,7 @@ function exportExcel() {
 
   }
 
+
   if (typeof XLSX === "undefined") {
 
     alert("Excel export library could not load.");
@@ -1420,14 +1396,17 @@ function exportExcel() {
 
   }
 
+
   const rows = filteredData.map(record =>
     HEADERS.map(header => record[header])
   );
+
 
   const worksheet = XLSX.utils.aoa_to_sheet([
     HEADERS,
     ...rows
   ]);
+
 
   worksheet["!cols"] = [
     {wch:23},
@@ -1441,6 +1420,7 @@ function exportExcel() {
     {wch:16}
   ];
 
+
   const workbook = XLSX.utils.book_new();
 
   XLSX.utils.book_append_sheet(
@@ -1449,10 +1429,11 @@ function exportExcel() {
     "SALES REGISTER"
   );
 
+
   XLSX.writeFile(
     workbook,
     "KENYA_SPRINGS_SALES_" +
-    new Date().toISOString().slice(0,10) +
+    formatDateInput(new Date()) +
     ".xlsx"
   );
 
@@ -1468,41 +1449,64 @@ $("applyButton").addEventListener(
   applyFilters
 );
 
+
 $("resetButton").addEventListener(
   "click",
   resetFilters
 );
+
 
 $("refreshButton").addEventListener(
   "click",
   loadData
 );
 
+
 $("exportButton").addEventListener(
   "click",
   exportExcel
 );
+
 
 $("searchInput").addEventListener(
   "input",
   applyFilters
 );
 
+
 $("branchFilter").addEventListener(
   "change",
   applyFilters
 );
 
-$("fromDate").addEventListener(
+
+// DATE PRESET EVENT
+$("datePreset").addEventListener(
   "change",
-  applyFilters
+  event => applyDatePreset(event.target.value)
 );
 
-$("toDate").addEventListener(
-  "change",
-  applyFilters
-);
 
+// MANUAL DATE CHANGES SWITCH TO CUSTOM RANGE
+$("fromDate").addEventListener("change", () => {
+
+  $("datePreset").value = "CUSTOM";
+
+  applyFilters();
+
+});
+
+
+$("toDate").addEventListener("change", () => {
+
+  $("datePreset").value = "CUSTOM";
+
+  applyFilters();
+
+});
+
+
+// TABLE SORTING
 document.querySelectorAll(
   "#salesTable thead th"
 ).forEach(th => {
