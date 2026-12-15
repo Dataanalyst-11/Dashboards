@@ -1,0 +1,766 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenya Springs Sales Dashboard</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+:root {
+  --bg: #f1f5f9;
+  --navy: #10243a;
+  --blue: #1765a8;
+  --gold: #d5a928;
+  --white: #ffffff;
+  --text: #263445;
+  --muted: #64748b;
+  --border: #dce4ed;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: var(--navy);
+  color: white;
+  padding: 23px 30px;
+  border-bottom: 5px solid var(--gold);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: 1px;
+}
+
+header p {
+  margin: 7px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.status {
+  font-size: 12px;
+  color: #bbf7d0;
+}
+
+.container {
+  padding: 24px;
+  max-width: 1800px;
+  margin: auto;
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: bold;
+  margin: 0 0 17px;
+}
+
+.filters {
+  background: white;
+  padding: 20px;
+  border-radius: 9px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 15px;
+  box-shadow: 0 2px 8px #0f172a0b;
+  margin-bottom: 20px;
+}
+
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--muted);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+input, select {
+  width: 100%;
+  height: 41px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 11px;
+  font-size: 13px;
+  outline: none;
+  background: white;
+  color: var(--text);
+}
+
+input:focus, select:focus {
+  border-color: var(--blue);
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  align-items: end;
+}
+
+button {
+  border: 0;
+  border-radius: 5px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.primary {
+  background: var(--blue);
+  color: white;
+}
+
+.secondary {
+  background: #e8edf3;
+  color: var(--navy);
+}
+
+.gold {
+  background: var(--gold);
+  color: #172033;
+}
+
+button:hover { opacity: .88; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: white;
+  padding: 19px;
+  border-radius: 8px;
+  border-left: 4px solid var(--blue);
+  box-shadow: 0 2px 8px #0f172a0b;
+}
+
+.card:nth-child(2) { border-left-color: var(--gold); }
+.card:nth-child(3) { border-left-color: #16a36a; }
+
+.card label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: bold;
+  margin-bottom: 9px;
+}
+
+.card strong {
+  font-size: 25px;
+  color: var(--navy);
+}
+
+.table-panel {
+  background: white;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px #0f172a0b;
+}
+
+.table-heading {
+  padding: 19px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.table-heading h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.table-heading span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.table-scroll {
+  overflow: auto;
+  max-height: 68vh;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 1250px;
+  font-size: 12px;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--navy);
+  color: white;
+  padding: 15px 12px;
+  text-align: center;
+  white-space: nowrap;
+  border-right: 1px solid #ffffff18;
+  cursor: pointer;
+}
+
+tbody td {
+  padding: 12px;
+  text-align: right;
+  border-bottom: 1px solid #edf1f5;
+  white-space: nowrap;
+}
+
+tbody td:nth-child(2) {
+  text-align: left;
+  font-weight: bold;
+  color: var(--navy);
+}
+
+tbody td:first-child {
+  text-align: center;
+  color: var(--muted);
+}
+
+tbody tr:hover {
+  background: #f0f7ff;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+tbody tr:hover {
+  background: #eaf3fc;
+}
+
+tfoot td {
+  position: sticky;
+  bottom: 0;
+  background: #e8eef5;
+  font-weight: bold;
+  padding: 14px 12px;
+  text-align: right;
+  border-top: 2px solid var(--navy);
+}
+
+tfoot td:nth-child(2) { text-align: left; }
+
+.empty {
+  padding: 45px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.footer {
+  padding: 16px 5px;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+@media(max-width: 850px) {
+  .filters { grid-template-columns: repeat(2, 1fr); }
+  .cards { grid-template-columns: 1fr; }
+  .container { padding: 12px; }
+}
+
+@media(max-width: 480px) {
+  .filters { grid-template-columns: 1fr; }
+  header { padding: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-content">
+    <div>
+      <h1>KENYA SPRINGS SALES DASHBOARD</h1>
+      <p>Branch Sales Monitoring & Performance Analysis</p>
+    </div>
+    <div class="status" id="status">● CONNECTING TO LIVE DATA...</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <h2 class="section-title">SALES FILTERS</h2>
+
+  <div class="filters">
+
+    <div class="field">
+      <label>From Date</label>
+      <input type="date" id="fromDate">
+    </div>
+
+    <div class="field">
+      <label>To Date</label>
+      <input type="date" id="toDate">
+    </div>
+
+    <div class="field">
+      <label>Branch</label>
+      <select id="branch">
+        <option value="">ALL BRANCHES</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Search</label>
+      <input type="text" id="search" placeholder="Search branch...">
+    </div>
+
+    <div class="actions">
+      <button class="primary" onclick="applyFilters()">APPLY FILTERS</button>
+      <button class="secondary" onclick="resetFilters()">RESET</button>
+    </div>
+
+    <div class="actions">
+      <button class="gold" onclick="exportExcel()">EXPORT EXCEL</button>
+      <button class="secondary" onclick="loadData()">↻ REFRESH</button>
+    </div>
+
+  </div>
+
+  <div class="cards">
+
+    <div class="card">
+      <label>TOTAL SALES VOLUME</label>
+      <strong id="totalSales">0</strong>
+    </div>
+
+    <div class="card">
+      <label>NUMBER OF RECORDS</label>
+      <strong id="recordCount">0</strong>
+    </div>
+
+    <div class="card">
+      <label>BRANCHES COVERED</label>
+      <strong id="branchCount">0</strong>
+    </div>
+
+  </div>
+
+  <div class="table-panel">
+
+    <div class="table-heading">
+      <h2>KENYA SPRINGS SALES REGISTER (A–I)</h2>
+      <span id="recordInfo">Loading records...</span>
+    </div>
+
+    <div class="table-scroll">
+
+      <table id="salesTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">TIMESTAMP ↕</th>
+            <th onclick="sortTable(1)">BRANCHES ↕</th>
+            <th onclick="sortTable(2)">500ML ↕</th>
+            <th onclick="sortTable(3)">1 LTR ↕</th>
+            <th onclick="sortTable(4)">1.5LTR ↕</th>
+            <th onclick="sortTable(5)">5LTR ↕</th>
+            <th onclick="sortTable(6)">10LTR ↕</th>
+            <th onclick="sortTable(7)">20LTR ↕</th>
+            <th onclick="sortTable(8)">TOTAL ↕</th>
+          </tr>
+        </thead>
+
+        <tbody id="tableBody">
+          <tr><td colspan="9" class="empty">Connecting to Google Sheets...</td></tr>
+        </tbody>
+
+        <tfoot id="tableFoot"></tfoot>
+      </table>
+
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span>KENYA SPRINGS | SALES REPORTING SYSTEM</span>
+    <span id="lastUpdated">Awaiting data...</span>
+  </div>
+
+</div>
+
+<script>
+const API_URL =
+"https://script.google.com/macros/s/AKfycbynwnjGGpl9gwWRyYLWOa_XWz46Te4i912B9rTPpLSbIwc_vx_k86tK0gZ9yV5SD6ET/exec";
+
+const HEADERS = [
+  "Timestamp",
+  "BRANCHES",
+  "KENYA SPRINGS 500ML",
+  "KENYA SPRINGS 1 LTR",
+  "KENYA SPRINGS 1.5LTR",
+  "KENYA SPRINGS 5LTR",
+  "KENYA SPRINGS 10LTR",
+  "KENYA SPRINGS 20LTR",
+  "TOTAL"
+];
+
+const PRODUCT_COLUMNS = [2,3,4,5,6,7,8];
+
+let allData = [];
+let filteredData = [];
+let sortDirection = {};
+
+function loadData() {
+  document.getElementById("status").textContent =
+    "● CONNECTING...";
+
+  const callbackName =
+    "salesCallback_" + Date.now();
+
+  const script = document.createElement("script");
+
+  const timeout = setTimeout(() => {
+    cleanup();
+    showError("Connection timed out. Check your Apps Script deployment.");
+  }, 20000);
+
+  function cleanup() {
+    clearTimeout(timeout);
+    delete window[callbackName];
+    script.remove();
+  }
+
+  window[callbackName] = function(data) {
+    cleanup();
+
+    if (!Array.isArray(data)) {
+      showError("Invalid data returned by Google Sheets.");
+      return;
+    }
+
+    allData = data.map(row => {
+      const normalized = {};
+
+      HEADERS.forEach(header => {
+        normalized[header] = row[header] ?? "";
+      });
+
+      return normalized;
+    }).filter(row =>
+      Object.values(row).some(v => String(v).trim() !== "")
+    );
+
+    populateBranches();
+    applyFilters();
+
+    document.getElementById("status").textContent =
+      "● LIVE DATA CONNECTED";
+
+    document.getElementById("lastUpdated").textContent =
+      "Last refreshed: " + new Date().toLocaleString();
+  };
+
+  script.onerror = function() {
+    cleanup();
+    showError("Unable to connect. Check the Web App URL and deployment access.");
+  };
+
+  script.src =
+    API_URL + "?callback=" + callbackName;
+
+  document.body.appendChild(script);
+}
+
+function showError(message) {
+  document.getElementById("status").textContent =
+    "● CONNECTION ERROR";
+
+  document.getElementById("tableBody").innerHTML =
+    `<tr><td colspan="9" class="empty">${message}</td></tr>`;
+
+  document.getElementById("recordInfo").textContent =
+    message;
+}
+
+function parseDate(value) {
+  if (!value) return null;
+
+  const s = String(value).trim();
+
+  // Handle DD/MM/YYYY and DD/MM/YYYY HH:mm:ss
+  const match = s.match(
+    /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
+  );
+
+  if (match) {
+    return new Date(
+      Number(match[3]),
+      Number(match[2]) - 1,
+      Number(match[1]),
+      Number(match[4] || 0),
+      Number(match[5] || 0),
+      Number(match[6] || 0)
+    );
+  }
+
+  // Handle ISO and other standard date formats
+  const date = new Date(s);
+
+  return isNaN(date.getTime()) ? null : date;
+}
+
+function numberValue(value) {
+  if (value === null || value === undefined || value === "") return 0;
+
+  const cleaned = String(value)
+    .replace(/,/g, "")
+    .replace(/[^\d.-]/g, "");
+
+  return Number(cleaned) || 0;
+}
+
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("en-KE", {
+    maximumFractionDigits: 2
+  });
+}
+
+function populateBranches() {
+  const branches = [
+    ...new Set(
+      allData.map(row => String(row["BRANCHES"]).trim())
+        .filter(Boolean)
+    )
+  ].sort((a,b) => a.localeCompare(b));
+
+  const select = document.getElementById("branch");
+
+  select.innerHTML = '<option value="">ALL BRANCHES</option>';
+
+  branches.forEach(branch => {
+    const option = document.createElement("option");
+    option.value = branch;
+    option.textContent = branch;
+    select.appendChild(option);
+  });
+}
+
+function applyFilters() {
+  const from = document.getElementById("fromDate").value;
+  const to = document.getElementById("toDate").value;
+  const branch = document.getElementById("branch").value;
+  const search = document.getElementById("search").value
+    .trim().toLowerCase();
+
+  filteredData = allData.filter(row => {
+
+    const date = parseDate(row["Timestamp"]);
+    const branchName = String(row["BRANCHES"]).trim();
+
+    if (from && (!date || date < new Date(from + "T00:00:00"))) {
+      return false;
+    }
+
+    if (to && (!date || date > new Date(to + "T23:59:59.999"))) {
+      return false;
+    }
+
+    if (branch && branchName !== branch) {
+      return false;
+    }
+
+    if (search && !branchName.toLowerCase().includes(search)) {
+      return false;
+    }
+
+    return true;
+  });
+
+  renderTable();
+}
+
+function resetFilters() {
+  document.getElementById("fromDate").value = "";
+  document.getElementById("toDate").value = "";
+  document.getElementById("branch").value = "";
+  document.getElementById("search").value = "";
+
+  applyFilters();
+}
+
+function renderTable() {
+  const body = document.getElementById("tableBody");
+  const foot = document.getElementById("tableFoot");
+
+  body.innerHTML = "";
+  foot.innerHTML = "";
+
+  let totals = Array(7).fill(0);
+
+  filteredData.forEach(row => {
+
+    const tr = document.createElement("tr");
+
+    HEADERS.forEach((header, index) => {
+
+      const td = document.createElement("td");
+      const value = row[header];
+
+      if (index === 0) {
+        td.textContent = value;
+      } else if (index === 1) {
+        td.textContent = value;
+      } else {
+        const num = numberValue(value);
+        td.textContent = formatNumber(num);
+        totals[index - 2] += num;
+      }
+
+      tr.appendChild(td);
+    });
+
+    body.appendChild(tr);
+  });
+
+  if (filteredData.length === 0) {
+    body.innerHTML =
+      '<tr><td colspan="9" class="empty">NO RECORDS FOUND FOR THE SELECTED FILTERS</td></tr>';
+  }
+
+  const totalSales = totals[6];
+
+  foot.innerHTML = `
+    <tr>
+      <td colspan="2">GRAND TOTAL</td>
+      ${totals.map(n => `<td>${formatNumber(n)}</td>`).join("")}
+    </tr>
+  `;
+
+  document.getElementById("totalSales").textContent =
+    formatNumber(totalSales);
+
+  document.getElementById("recordCount").textContent =
+    formatNumber(filteredData.length);
+
+  document.getElementById("branchCount").textContent =
+    new Set(filteredData.map(r => r["BRANCHES"]).filter(Boolean)).size;
+
+  document.getElementById("recordInfo").textContent =
+    `Displaying ${filteredData.length.toLocaleString()} of ${allData.length.toLocaleString()} records`;
+}
+
+function sortTable(column) {
+  sortDirection[column] = !sortDirection[column];
+
+  const header = HEADERS[column];
+
+  filteredData.sort((a,b) => {
+    let x = a[header];
+    let y = b[header];
+
+    if (column === 0) {
+      x = parseDate(x)?.getTime() || 0;
+      y = parseDate(y)?.getTime() || 0;
+      return sortDirection[column] ? x-y : y-x;
+    }
+
+    if (column >= 2) {
+      x = numberValue(x);
+      y = numberValue(y);
+      return sortDirection[column] ? x-y : y-x;
+    }
+
+    return sortDirection[column]
+      ? String(x).localeCompare(String(y))
+      : String(y).localeCompare(String(x));
+  });
+
+  renderTable();
+}
+
+function exportExcel() {
+  if (!filteredData.length) {
+    alert("There are no records to export.");
+    return;
+  }
+
+  const rows = filteredData.map(row =>
+    HEADERS.map(header => row[header])
+  );
+
+  const worksheet = XLSX.utils.aoa_to_sheet([
+    HEADERS,
+    ...rows
+  ]);
+
+  worksheet["!cols"] = [
+    {wch:22},
+    {wch:22},
+    {wch:19},
+    {wch:19},
+    {wch:19},
+    {wch:19},
+    {wch:19},
+    {wch:19},
+    {wch:15}
+  ];
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "KENYA SPRINGS SALES"
+  );
+
+  XLSX.writeFile(
+    workbook,
+    "Kenya_Springs_Sales_Report.xlsx"
+  );
+}
+
+document.getElementById("search").addEventListener(
+  "input", applyFilters
+);
+
+document.getElementById("branch").addEventListener(
+  "change", applyFilters
+);
+
+document.getElementById("fromDate").addEventListener(
+  "change", applyFilters
+);
+
+document.getElementById("toDate").addEventListener(
+  "change", applyFilters
+);
+
+// Initial load
+loadData();
+
+// Refresh live data every 5 minutes
+setInterval(loadData, 300000);
+</script>
+
+</body>
+</html>
