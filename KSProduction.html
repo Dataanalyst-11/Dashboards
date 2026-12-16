@@ -116,6 +116,10 @@ button {
   font-size: 13px;
 }
 
+button:hover {
+  opacity: .88;
+}
+
 .refresh-btn {
   background: var(--forest);
   color: white;
@@ -313,7 +317,9 @@ tfoot td {
         <h1>KENYA SPRINGS PRODUCTION TRACKING</h1>
         <p>Production overview and product output monitoring</p>
       </div>
-      <div class="status" id="connectionStatus">Connecting to production data...</div>
+      <div class="status" id="connectionStatus">
+        Connecting to production data...
+      </div>
     </div>
   </header>
 
@@ -330,11 +336,17 @@ tfoot td {
       <input type="date" id="endDate">
     </div>
 
-    <button class="refresh-btn" onclick="loadData()">↻ Refresh Data</button>
-    <button class="clear-btn" onclick="clearDates()">Clear Dates</button>
+    <button class="refresh-btn" onclick="loadData()">
+      ↻ Refresh Data
+    </button>
+
+    <button class="clear-btn" onclick="clearDates()">
+      Clear Dates
+    </button>
   </section>
 
   <div class="section-title">PRODUCTION SUMMARY</div>
+
   <section class="summary" id="summaryCards">
     <div class="card total">
       <div class="card-label">Total Production</div>
@@ -347,7 +359,9 @@ tfoot td {
   <section class="table-panel">
     <div class="table-heading">
       <h2>Daily Production Entries</h2>
-      <div class="record-count" id="recordCount">Loading records...</div>
+      <div class="record-count" id="recordCount">
+        Loading records...
+      </div>
     </div>
 
     <div class="table-wrap">
@@ -355,28 +369,33 @@ tfoot td {
         <thead>
           <tr id="tableHeaders"></tr>
         </thead>
+
         <tbody id="tableBody">
           <tr>
-            <td colspan="7" class="message">Loading production records...</td>
+            <td colspan="7" class="message">
+              Loading production records...
+            </td>
           </tr>
         </tbody>
+
         <tfoot id="tableFooter"></tfoot>
       </table>
     </div>
   </section>
 
   <div class="footer">
-    KENYA SPRINGS PRODUCTION TRACKING · Automatic refresh every 60 seconds
+    KENYA SPRINGS PRODUCTION TRACKING
+    <br>
+    Automatic refresh every 60 seconds
     <br>
     <span id="lastUpdated">Last updated: Waiting for data</span>
   </div>
+
 </div>
 
 <script>
-/*
-  IMPORTANT:
-  Replace the URL below with the deployed Google Apps Script Web App URL.
-*/
+
+// YOUR CONNECTED GOOGLE APPS SCRIPT API URL
 const API_URL = "https://script.google.com/macros/s/AKfycbyK1UyBk1sG-0OoVu623Y8Q0MxOdBvCSWtOMuKmX5312dZDVOAELPrA5-HX-TNdhJCb/exec";
 
 const HEADERS = [
@@ -390,7 +409,6 @@ const HEADERS = [
 ];
 
 let allRows = [];
-let productTotals = [];
 
 function numberFormat(value) {
   return Number(value || 0).toLocaleString("en-KE", {
@@ -399,27 +417,25 @@ function numberFormat(value) {
 }
 
 function loadData() {
-  if (
-    !API_URL ||
-    API_URL === "https://script.google.com/macros/s/AKfycbyK1UyBk1sG-0OoVu623Y8Q0MxOdBvCSWtOMuKmX5312dZDVOAELPrA5-HX-TNdhJCb/exec"
-  ) {
-    showError("Please paste your deployed Google Apps Script Web App URL into the API_URL setting in this HTML file.");
-    return;
-  }
 
-  document.getElementById("connectionStatus").textContent = "Updating...";
+  document.getElementById("connectionStatus").textContent =
+    "Updating...";
+
   document.getElementById("errorBox").style.display = "none";
 
   const callbackName = "productionCallback_" + Date.now();
 
   const script = document.createElement("script");
+
   script.src =
     API_URL +
     "?callback=" + callbackName +
     "&_=" + Date.now();
 
   window[callbackName] = function(response) {
+
     try {
+
       if (!response || response.success !== true) {
         throw new Error(
           response && response.error
@@ -429,11 +445,10 @@ function loadData() {
       }
 
       if (!Array.isArray(response.rows)) {
-        throw new Error("The Apps Script response does not contain a valid records list.");
+        throw new Error("Invalid production records returned by the API.");
       }
 
       allRows = response.rows;
-      productTotals = calculateTotals(allRows);
 
       renderHeaders();
       applyFilters();
@@ -445,67 +460,100 @@ function loadData() {
         "Last updated: " + new Date().toLocaleString();
 
     } catch (error) {
+
       showError(error.message);
+
     } finally {
+
       script.remove();
       delete window[callbackName];
+
     }
   };
 
   script.onerror = function() {
-    showError("Could not connect to Google Apps Script. Check the Web App URL and deployment access settings.");
+
+    showError(
+      "Could not connect to Google Apps Script. Check the Web App URL and deployment access settings."
+    );
+
     script.remove();
     delete window[callbackName];
+
   };
 
   document.body.appendChild(script);
 }
 
 function showError(message) {
+
   const errorBox = document.getElementById("errorBox");
+
   errorBox.textContent = message;
   errorBox.style.display = "block";
-  document.getElementById("connectionStatus").textContent = "Connection issue";
+
+  document.getElementById("connectionStatus").textContent =
+    "Connection issue";
 }
 
 function calculateTotals(rows) {
+
   const totals = Array(6).fill(0);
 
   rows.forEach(row => {
+
     for (let i = 1; i <= 6; i++) {
       totals[i - 1] += Number(row[i]) || 0;
     }
+
   });
 
   return totals;
 }
 
 function renderHeaders() {
+
   document.getElementById("tableHeaders").innerHTML =
-    HEADERS.map(header => `<th>${escapeHTML(header)}</th>`).join("");
+    HEADERS.map(header =>
+      `<th>${escapeHTML(header)}</th>`
+    ).join("");
 }
 
 function parseRowDate(value) {
+
   if (!value) return null;
 
   const date = new Date(value);
+
   return isNaN(date.getTime()) ? null : date;
 }
 
 function applyFilters() {
-  const startValue = document.getElementById("startDate").value;
-  const endValue = document.getElementById("endDate").value;
 
-  const start = startValue ? new Date(startValue + "T00:00:00") : null;
-  const end = endValue ? new Date(endValue + "T23:59:59.999") : null;
+  const startValue =
+    document.getElementById("startDate").value;
+
+  const endValue =
+    document.getElementById("endDate").value;
+
+  const start = startValue
+    ? new Date(startValue + "T00:00:00")
+    : null;
+
+  const end = endValue
+    ? new Date(endValue + "T23:59:59.999")
+    : null;
 
   const filteredRows = allRows.filter(row => {
+
     if (!start && !end) return true;
 
     const date = parseRowDate(row[0]);
+
     if (!date) return false;
 
     if (start && date < start) return false;
+
     if (end && date > end) return false;
 
     return true;
@@ -516,8 +564,11 @@ function applyFilters() {
 }
 
 function renderSummary(rows) {
+
   const totals = calculateTotals(rows);
-  const overallTotal = totals.reduce((sum, value) => sum + value, 0);
+
+  const overallTotal =
+    totals.reduce((sum, value) => sum + value, 0);
 
   const cards = [
     {
@@ -554,48 +605,69 @@ function renderSummary(rows) {
   document.getElementById("summaryCards").innerHTML =
     cards.map(card => `
       <div class="card ${card.total ? "total" : ""}">
-        <div class="card-label">${escapeHTML(card.title)}</div>
-        <div class="card-value">${numberFormat(card.value)}</div>
+        <div class="card-label">
+          ${escapeHTML(card.title)}
+        </div>
+
+        <div class="card-value">
+          ${numberFormat(card.value)}
+        </div>
       </div>
     `).join("");
 }
 
 function renderTable(rows) {
+
   const body = document.getElementById("tableBody");
+
   const footer = document.getElementById("tableFooter");
+
   const totals = calculateTotals(rows);
 
   document.getElementById("recordCount").textContent =
     rows.length.toLocaleString() + " production records";
 
   if (!rows.length) {
+
     body.innerHTML = `
       <tr>
-        <td colspan="7" class="message">No production records found for the selected date range.</td>
+        <td colspan="7" class="message">
+          No production records found for the selected date range.
+        </td>
       </tr>
     `;
+
   } else {
+
     body.innerHTML = rows.map(row => `
+
       <tr>
         <td>${escapeHTML(formatTimestamp(row[0]))}</td>
-        ${row.slice(1, 7).map(value =>
-          `<td class="number">${numberFormat(value)}</td>`
-        ).join("")}
+
+        ${row.slice(1, 7).map(value => `
+          <td class="number">${numberFormat(value)}</td>
+        `).join("")}
+
       </tr>
+
     `).join("");
+
   }
 
   footer.innerHTML = `
     <tr>
       <td>TOTAL</td>
-      ${totals.map(value =>
-        `<td class="number">${numberFormat(value)}</td>`
-      ).join("")}
+
+      ${totals.map(value => `
+        <td class="number">${numberFormat(value)}</td>
+      `).join("")}
+
     </tr>
   `;
 }
 
 function formatTimestamp(value) {
+
   if (!value) return "";
 
   const date = parseRowDate(value);
@@ -612,12 +684,16 @@ function formatTimestamp(value) {
 }
 
 function clearDates() {
+
   document.getElementById("startDate").value = "";
+
   document.getElementById("endDate").value = "";
+
   applyFilters();
 }
 
 function escapeHTML(value) {
+
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",
     "<": "&lt;",
@@ -625,13 +701,21 @@ function escapeHTML(value) {
     '"': "&quot;",
     "'": "&#39;"
   })[character]);
+
 }
 
-document.getElementById("startDate").addEventListener("change", applyFilters);
-document.getElementById("endDate").addEventListener("change", applyFilters);
+document.getElementById("startDate")
+  .addEventListener("change", applyFilters);
 
+document.getElementById("endDate")
+  .addEventListener("change", applyFilters);
+
+// INITIAL DATA LOAD
 loadData();
+
+// AUTOMATIC REFRESH EVERY 60 SECONDS
 setInterval(loadData, 60000);
+
 </script>
 </body>
 </html>
