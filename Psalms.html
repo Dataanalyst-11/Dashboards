@@ -1,0 +1,1264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Medical Representative SKU Dashboard</title>
+
+<style>
+:root {
+    --primary: #123b68;
+    --primary-dark: #0b2949;
+    --background: #f3f6fa;
+    --border: #dce3eb;
+    --text: #253247;
+    --muted: #718096;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+    background: var(--background);
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+}
+
+.container {
+    width: 100%;
+    max-width: 1900px;
+    margin: auto;
+}
+
+/* HEADER */
+
+.header {
+    background: var(--white);
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    margin: 0;
+    color: var(--primary);
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.header p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* FILTERS */
+
+.filter-panel {
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+input[type="date"] {
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-width: 175px;
+    font-size: 13px;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary);
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--primary-dark);
+}
+
+button.secondary {
+    background: #64748b;
+}
+
+/* STATUS */
+
+.status-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.status-text {
+    color: var(--muted);
+}
+
+.record-count {
+    color: var(--primary);
+    font-weight: bold;
+}
+
+/* TABLE */
+
+.table-container {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.table-scroll {
+    width: 100%;
+    overflow: auto;
+    max-height: 75vh;
+}
+
+table {
+    width: 100%;
+    min-width: 1900px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+thead th {
+    background: var(--primary);
+    color: white;
+    padding: 15px 10px;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1.5;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    min-width: 115px;
+}
+
+thead th:first-child {
+    min-width: 180px;
+}
+
+thead th:nth-child(2) {
+    min-width: 170px;
+}
+
+tbody td {
+    padding: 12px 10px;
+    text-align: center;
+    border-bottom: 1px solid #e8edf2;
+    white-space: nowrap;
+}
+
+tbody td:first-child,
+tbody td:nth-child(2) {
+    text-align: left;
+    font-weight: 600;
+}
+
+tbody td:nth-child(n+3) {
+    font-variant-numeric: tabular-nums;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+tbody tr:hover {
+    background: #eaf2fa;
+}
+
+tfoot td {
+    background: #e5edf7;
+    color: var(--primary);
+    font-weight: bold;
+    padding: 15px 10px;
+    text-align: center;
+    border-top: 2px solid var(--primary);
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+}
+
+.empty-state {
+    padding: 45px 20px !important;
+    text-align: center !important;
+    color: var(--muted);
+}
+
+.error {
+    color: #c0392b;
+    font-weight: bold;
+}
+
+.loading {
+    color: var(--primary);
+}
+
+/* RESPONSIVENESS */
+
+@media(max-width: 650px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .header h1 {
+        font-size: 19px;
+    }
+
+    .filter-panel {
+        align-items: stretch;
+    }
+
+    .filter-group,
+    .filter-group input,
+    .filter-panel button {
+        width: 100%;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- DASHBOARD HEADER -->
+
+    <div class="header">
+
+        <h1>MED REP DAILY SKU CONSOLIDATION</h1>
+
+        <p>
+            Daily product performance by Medical Representative.
+            All submissions are automatically consolidated by date.
+        </p>
+
+    </div>
+
+
+    <!-- DATE FILTER -->
+
+    <div class="filter-panel">
+
+        <div class="filter-group">
+
+            <label for="startDate">FROM DATE</label>
+
+            <input
+                type="date"
+                id="startDate"
+            >
+
+        </div>
+
+        <div class="filter-group">
+
+            <label for="endDate">TO DATE</label>
+
+            <input
+                type="date"
+                id="endDate"
+            >
+
+        </div>
+
+        <button onclick="applyDateFilter()">
+            APPLY FILTER
+        </button>
+
+        <button
+            class="secondary"
+            onclick="clearDateFilter()"
+        >
+            CLEAR FILTER
+        </button>
+
+        <button
+            class="secondary"
+            onclick="loadData()"
+        >
+            REFRESH DATA
+        </button>
+
+    </div>
+
+
+    <!-- STATUS -->
+
+    <div class="status-panel">
+
+        <div id="status" class="status-text">
+            Connecting to Google Sheets...
+        </div>
+
+        <div id="recordCount" class="record-count">
+            0 consolidated records
+        </div>
+
+    </div>
+
+
+    <!-- MAIN REPORT TABLE -->
+
+    <div class="table-container">
+
+        <div class="table-scroll">
+
+            <table id="reportTable">
+
+                <thead>
+                    <tr id="tableHeaders"></tr>
+                </thead>
+
+                <tbody id="tableBody">
+
+                    <tr>
+                        <td colspan="16" class="empty-state">
+                            Loading report...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+                <tfoot id="tableFooter"></tfoot>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// ==================================================
+// 1. GOOGLE APPS SCRIPT WEB APP URL
+// ==================================================
+
+// Replace with your deployed Apps Script URL.
+
+const API_URL =
+    "https://script.google.com/macros/s/AKfycbwySucpzqp8s_83BeNPEqoVguO2RHkahfup-OF7IwijLY5yl-bMOriMxVkLm4dPlupP/exec";
+
+
+// ==================================================
+// 2. SOURCE COLUMN HEADERS
+// ==================================================
+
+// These names must match the corresponding
+// headers in your Google SUMMARY sheet.
+
+const SOURCE_HEADERS = {
+
+    date: "Timestamp",
+
+    rep: "NAME OF THE MED REP",
+
+    branch: "BRANCH"
+
+};
+
+
+// ==================================================
+// 3. FOURTEEN PRODUCT HEADERS
+// ==================================================
+
+const PRODUCTS = [
+
+    "MULTIVITAMIN PROMIVIT 60ML",
+
+    "MULTIVITAMIN PROMIVIT 100ML",
+
+    "PHILCOLIN DM 100ML",
+
+    "PHILCORIL BM 100ML",
+
+    "VITAGLOBIN SYRUP 200ML",
+
+    "VITAGLOBIN SYRUP 100ML",
+
+    "PHILCOLIN DM 60ML",
+
+    "PHILCORIL BM 60ML",
+
+    "VASTAMIN SYRUP 200ML",
+
+    "VASTAMIN SYRUP 100ML",
+
+    "MULTINERVE 200ML",
+
+    "MULTINERVE 100ML",
+
+    "VASTAMIN FORTE SYRUP 200ML",
+
+    "VASTAMIN FORTE SYRUP 100ML"
+
+];
+
+
+// ==================================================
+// 4. GLOBAL DATA
+// ==================================================
+
+let allRecords = [];
+
+let consolidatedRecords = [];
+
+
+// ==================================================
+// 5. STANDARDIZE COLUMN HEADERS
+// ==================================================
+
+function normalizeHeader(value) {
+
+    return String(value || "")
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
+
+}
+
+
+// ==================================================
+// 6. IDENTIFY SOURCE COLUMN
+// ==================================================
+
+function findColumn(headers, expected) {
+
+    const target = normalizeHeader(expected);
+
+    const index = headers.findIndex(header =>
+
+        normalizeHeader(header) === target
+
+    );
+
+    if (index === -1) {
+
+        throw new Error(
+            "Required column not found: " + expected
+        );
+
+    }
+
+    return index;
+
+}
+
+
+// ==================================================
+// 7. IDENTIFY PRODUCT COLUMNS
+// ==================================================
+
+function findProductColumn(headers, product) {
+
+    const target = normalizeHeader(product);
+
+    return headers.findIndex(header =>
+
+        normalizeHeader(header) === target
+
+    );
+
+}
+
+
+// ==================================================
+// 8. LOAD GOOGLE SHEETS DATA
+// ==================================================
+
+function loadData() {
+
+    if (
+        !API_URL ||
+        API_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"
+    ) {
+
+        showError(
+            "Insert your deployed Google Apps Script Web App URL."
+        );
+
+        return;
+
+    }
+
+    document.getElementById("status").innerHTML =
+        '<span class="loading">Retrieving Google Sheets records...</span>';
+
+    const callbackName =
+        "sheetCallback_" + Date.now();
+
+    const script = document.createElement("script");
+
+    let completed = false;
+
+    const timeout = setTimeout(() => {
+
+        if (completed) return;
+
+        completed = true;
+
+        cleanup();
+
+        showError(
+            "Connection timed out. Check your Apps Script deployment."
+        );
+
+    }, 30000);
+
+
+    function cleanup() {
+
+        clearTimeout(timeout);
+
+        delete window[callbackName];
+
+        script.remove();
+
+    }
+
+
+    window[callbackName] = function(response) {
+
+        if (completed) return;
+
+        completed = true;
+
+        cleanup();
+
+        if (!response || !response.success) {
+
+            showError(
+                response?.message || "Unable to retrieve records."
+            );
+
+            return;
+
+        }
+
+        try {
+
+            allRecords = response.records || [];
+
+            consolidateData(response.headers || []);
+
+            document.getElementById("status").textContent =
+                "Last updated: " +
+                new Date(
+                    response.lastUpdated || Date.now()
+                ).toLocaleString();
+
+            applyDateFilter();
+
+        } catch(error) {
+
+            showError(error.message);
+
+        }
+
+    };
+
+
+    script.onerror = function() {
+
+        if (completed) return;
+
+        completed = true;
+
+        cleanup();
+
+        showError(
+            "Unable to connect to the Google Sheets Web App."
+        );
+
+    };
+
+
+    script.src =
+        API_URL +
+        (API_URL.includes("?") ? "&" : "?") +
+        "action=getData&callback=" +
+        encodeURIComponent(callbackName);
+
+    document.body.appendChild(script);
+
+}
+
+
+// ==================================================
+// 9. CONSOLIDATION ENGINE
+//
+// ONE ROW PER MED REP PER DATE
+//
+// BRANCHES ARE COMBINED.
+// ALL FOURTEEN SKUS ARE AUTOSUMMED.
+// ==================================================
+
+function consolidateData(headers) {
+
+    const dateIndex = findColumn(
+        headers,
+        SOURCE_HEADERS.date
+    );
+
+    const repIndex = findColumn(
+        headers,
+        SOURCE_HEADERS.rep
+    );
+
+    const branchIndex = findColumn(
+        headers,
+        SOURCE_HEADERS.branch
+    );
+
+
+    // Identify all 14 product columns.
+
+    const productIndexes = PRODUCTS.map(product => {
+
+        const index = findProductColumn(
+            headers,
+            product
+        );
+
+        if (index === -1) {
+
+            throw new Error(
+                "Missing SKU column: " + product
+            );
+
+        }
+
+        return index;
+
+    });
+
+
+    // Group records using DATE + MED REP ONLY.
+
+    const grouped = new Map();
+
+
+    allRecords.forEach(record => {
+
+        const date = normalizeDate(
+            record[headers[dateIndex]]
+        );
+
+        const rep = String(
+            record[headers[repIndex]] || ""
+        ).trim();
+
+        const branch = String(
+            record[headers[branchIndex]] || ""
+        ).trim();
+
+
+        // Ignore invalid records.
+
+        if (!date || !rep) return;
+
+
+        // IMPORTANT:
+        // Branch is deliberately NOT included in the key.
+
+        const key = JSON.stringify([
+
+            date,
+
+            rep.toUpperCase()
+
+        ]);
+
+
+        // Create the group if it does not exist.
+
+        if (!grouped.has(key)) {
+
+            grouped.set(key, {
+
+                date: date,
+
+                rep: rep,
+
+                branches: new Map(),
+
+                products: new Array(
+                    PRODUCTS.length
+                ).fill(0)
+
+            });
+
+        }
+
+
+        const group = grouped.get(key);
+
+
+        // Preserve all distinct branches.
+
+        if (branch) {
+
+            const branchKey = branch.toUpperCase();
+
+            if (!group.branches.has(branchKey)) {
+
+                group.branches.set(
+                    branchKey,
+                    branch
+                );
+
+            }
+
+        }
+
+
+        // Sum each SKU independently.
+
+        productIndexes.forEach((columnIndex, i) => {
+
+            group.products[i] += toNumber(
+
+                record[headers[columnIndex]]
+
+            );
+
+        });
+
+    });
+
+
+    // Convert grouped data to dashboard records.
+
+    consolidatedRecords = Array.from(
+
+        grouped.values()
+
+    ).map(group => ({
+
+        date: group.date,
+
+        rep: group.rep,
+
+        branch: Array.from(
+            group.branches.values()
+        ).join(", "),
+
+        products: group.products
+
+    }));
+
+
+    // Sort by date, then Med Rep.
+
+    consolidatedRecords.sort((a, b) => {
+
+        return (
+
+            b.date.localeCompare(a.date) ||
+
+            a.rep.localeCompare(b.rep)
+
+        );
+
+    });
+
+}
+
+
+// ==================================================
+// 10. DATE STANDARDIZATION
+// ==================================================
+
+function normalizeDate(value) {
+
+    if (!value) return "";
+
+    const text = String(value).trim();
+
+    // Apps Script returns timestamps as
+    // yyyy-MM-ddTHH:mm:ss.
+    // Extracting the date avoids timezone
+    // shifting the transaction to another day.
+
+    const isoMatch = text.match(
+        /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/
+    );
+
+    if (isoMatch) {
+
+        return (
+            isoMatch[1] + "-" +
+            isoMatch[2] + "-" +
+            isoMatch[3]
+        );
+
+    }
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "";
+
+    return [
+
+        date.getFullYear(),
+
+        String(date.getMonth() + 1).padStart(2, "0"),
+
+        String(date.getDate()).padStart(2, "0")
+
+    ].join("-");
+
+}
+
+
+// ==================================================
+// 11. NUMBER CONVERSION
+// ==================================================
+
+function toNumber(value) {
+
+    if (typeof value === "number") {
+
+        return isFinite(value) ? value : 0;
+
+    }
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+
+        return 0;
+
+    }
+
+    let cleaned = String(value)
+
+        .replace(/,/g, "")
+
+        .trim();
+
+
+    if (
+        !cleaned ||
+        cleaned === "-" ||
+        cleaned === "—"
+    ) {
+
+        return 0;
+
+    }
+
+
+    const negative = /^\(.*\)$/.test(cleaned);
+
+
+    if (negative) {
+
+        cleaned = cleaned.slice(1, -1);
+
+    }
+
+
+    const number = Number(cleaned);
+
+    if (!isFinite(number)) return 0;
+
+    return negative ? -number : number;
+
+}
+
+
+// ==================================================
+// 12. APPLY DATE FILTER
+// ==================================================
+
+function applyDateFilter() {
+
+    const startDate =
+
+        document.getElementById("startDate").value;
+
+
+    const endDate =
+
+        document.getElementById("endDate").value;
+
+
+    if (
+        startDate &&
+        endDate &&
+        startDate > endDate
+    ) {
+
+        showError(
+            "From Date cannot be later than To Date."
+        );
+
+        return;
+
+    }
+
+
+    const filteredRecords = consolidatedRecords.filter(
+        record => {
+
+            if (
+                startDate &&
+                record.date < startDate
+            ) {
+
+                return false;
+
+            }
+
+
+            if (
+                endDate &&
+                record.date > endDate
+            ) {
+
+                return false;
+
+            }
+
+
+            return true;
+
+        }
+    );
+
+
+    renderTable(filteredRecords);
+
+}
+
+
+// ==================================================
+// 13. CLEAR DATE FILTER
+// ==================================================
+
+function clearDateFilter() {
+
+    document.getElementById("startDate").value = "";
+
+    document.getElementById("endDate").value = "";
+
+    renderTable(consolidatedRecords);
+
+}
+
+
+// ==================================================
+// 14. BUILD TABLE HEADERS
+// ==================================================
+
+function buildHeaders() {
+
+    const headerRow =
+
+        document.getElementById("tableHeaders");
+
+
+    headerRow.innerHTML = "";
+
+
+    const columns = [
+
+        "NAME OF THE MED REP",
+
+        "BRANCH",
+
+        ...PRODUCTS
+
+    ];
+
+
+    columns.forEach(column => {
+
+        const th = document.createElement("th");
+
+        th.textContent = column;
+
+        headerRow.appendChild(th);
+
+    });
+
+}
+
+
+// ==================================================
+// 15. RENDER CONSOLIDATED TABLE
+// ==================================================
+
+function renderTable(records) {
+
+    buildHeaders();
+
+
+    const body =
+
+        document.getElementById("tableBody");
+
+
+    const footer =
+
+        document.getElementById("tableFooter");
+
+
+    body.innerHTML = "";
+
+    footer.innerHTML = "";
+
+
+    document.getElementById("recordCount").textContent =
+
+        records.length + " consolidated Med Rep daily records";
+
+
+    // Empty result.
+
+    if (records.length === 0) {
+
+        const tr = document.createElement("tr");
+
+        const td = document.createElement("td");
+
+        td.colSpan = 16;
+
+        td.className = "empty-state";
+
+        td.textContent =
+            "No records found for the selected date range.";
+
+        tr.appendChild(td);
+
+        body.appendChild(tr);
+
+        return;
+
+    }
+
+
+    // Grand totals for all 14 SKUs.
+
+    const totals = new Array(
+
+        PRODUCTS.length
+
+    ).fill(0);
+
+
+    records.forEach(record => {
+
+        const tr = document.createElement("tr");
+
+
+        // MED REP.
+
+        const repCell = document.createElement("td");
+
+        repCell.textContent = record.rep;
+
+        tr.appendChild(repCell);
+
+
+        // COMBINED BRANCHES.
+
+        const branchCell = document.createElement("td");
+
+        branchCell.textContent = record.branch;
+
+        tr.appendChild(branchCell);
+
+
+        // FOURTEEN SKU VALUES.
+
+        record.products.forEach((quantity, index) => {
+
+            totals[index] += quantity;
+
+            const td = document.createElement("td");
+
+            td.textContent = quantity.toLocaleString(
+
+                "en-KE",
+
+                {
+
+                    maximumFractionDigits: 2
+
+                }
+
+            );
+
+            tr.appendChild(td);
+
+        });
+
+
+        body.appendChild(tr);
+
+    });
+
+
+    // GRAND TOTAL ROW.
+
+    const footerRow = document.createElement("tr");
+
+
+    const totalLabel = document.createElement("td");
+
+    totalLabel.colSpan = 2;
+
+    totalLabel.textContent = "GRAND TOTAL";
+
+    footerRow.appendChild(totalLabel);
+
+
+    totals.forEach(total => {
+
+        const td = document.createElement("td");
+
+        td.textContent = total.toLocaleString(
+
+            "en-KE",
+
+            {
+
+                maximumFractionDigits: 2
+
+            }
+
+        );
+
+        footerRow.appendChild(td);
+
+    });
+
+
+    footer.appendChild(footerRow);
+
+}
+
+
+// ==================================================
+// 16. ERROR HANDLING
+// ==================================================
+
+function showError(message) {
+
+    document.getElementById("status").innerHTML =
+
+        '<span class="error">' +
+
+        escapeHTML(message) +
+
+        '</span>';
+
+}
+
+
+// ==================================================
+// 17. SAFE HTML TEXT
+// ==================================================
+
+function escapeHTML(value) {
+
+    return String(value).replace(
+
+        /[&<>"']/g,
+
+        character => ({
+
+            "&": "&amp;",
+
+            "<": "&lt;",
+
+            ">": "&gt;",
+
+            '"': "&quot;",
+
+            "'": "&#039;"
+
+        })[character]
+
+    );
+
+}
+
+
+// ==================================================
+// 18. AUTOMATIC DATE FILTER EVENTS
+// ==================================================
+
+document.getElementById("startDate")
+
+    .addEventListener("change", applyDateFilter);
+
+
+document.getElementById("endDate")
+
+    .addEventListener("change", applyDateFilter);
+
+
+// ==================================================
+// 19. START DASHBOARD
+// ==================================================
+
+document.addEventListener(
+
+    "DOMContentLoaded",
+
+    function() {
+
+        loadData();
+
+    }
+
+);
+
+</script>
+
+</body>
+</html>
