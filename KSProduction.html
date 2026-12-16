@@ -1,0 +1,1383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSALMS SALES REPORT</title>
+
+<style>
+:root {
+    --cream: #F5F1E8;
+    --sand: #E8E0D0;
+    --sage: #A3A787;
+    --olive: #596B50;
+    --forest: #354936;
+    --terracotta: #B76E4C;
+    --brown: #59483D;
+    --ink: #302D26;
+    --muted: #81796C;
+    --white: #FFFEFA;
+    --border: #DED5C5;
+    --shadow: 0 12px 32px rgba(64, 55, 41, .10);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at 5% 5%, rgba(163,167,135,.35), transparent 28%),
+        radial-gradient(circle at 95% 90%, rgba(183,110,76,.18), transparent 30%),
+        linear-gradient(135deg, #E8E0D0, #F5F1E8 55%, #DADCCB);
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+/* EARTHY DECORATIVE BACKGROUND */
+
+.background-art {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: .12;
+}
+
+.shape-one {
+    width: 350px;
+    height: 350px;
+    top: -170px;
+    left: -100px;
+    background: var(--terracotta);
+}
+
+.shape-two {
+    width: 300px;
+    height: 300px;
+    top: 25%;
+    right: -160px;
+    background: var(--olive);
+}
+
+.shape-three {
+    width: 250px;
+    height: 250px;
+    bottom: -130px;
+    left: 15%;
+    background: var(--sage);
+}
+
+.shape-four {
+    width: 180px;
+    height: 180px;
+    bottom: 15%;
+    right: 8%;
+    background: var(--terracotta);
+}
+
+/* DASHBOARD */
+
+.dashboard {
+    max-width: 1800px;
+    margin: auto;
+    position: relative;
+    z-index: 1;
+}
+
+/* HEADER */
+
+.header {
+    position: relative;
+    overflow: hidden;
+    padding: 32px 35px;
+    border-radius: 22px;
+    background: linear-gradient(
+        120deg,
+        #354936,
+        #596B50 65%,
+        #7D8260
+    );
+    color: white;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+}
+
+.header::after {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    right: -80px;
+    top: -150px;
+    border: 35px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+}
+
+.header::before {
+    content: "";
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    right: 180px;
+    bottom: -120px;
+    background: rgba(183,110,76,.45);
+    border-radius: 45%;
+    transform: rotate(35deg);
+}
+
+.header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.header h1 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 3vw, 36px);
+    letter-spacing: 1px;
+}
+
+.header p {
+    margin: 0;
+    color: rgba(255,255,255,.82);
+    font-size: 14px;
+}
+
+.header-tag {
+    display: inline-block;
+    margin-top: 17px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.22);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+/* FILTERS */
+
+.filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 14px;
+    padding: 21px;
+    margin-bottom: 18px;
+    border-radius: 17px;
+    background: rgba(255,254,250,.94);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.filter-group label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .8px;
+}
+
+.filter-group input {
+    min-width: 175px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--cream);
+}
+
+button {
+    border: none;
+    padding: 13px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    transition: .2s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(.95);
+}
+
+.btn-primary {
+    color: white;
+    background: var(--olive);
+}
+
+.btn-secondary {
+    color: var(--brown);
+    background: var(--sand);
+}
+
+.btn-refresh {
+    color: white;
+    background: var(--terracotta);
+}
+
+/* STATUS */
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 2px 15px;
+}
+
+.status {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.record-count {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--forest);
+    background: #DCE3D3;
+    padding: 9px 15px;
+    border-radius: 20px;
+}
+
+/* SUMMARY CARDS */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    padding: 19px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--olive);
+}
+
+.summary-card:nth-child(2) {
+    border-left-color: var(--terracotta);
+}
+
+.summary-card:nth-child(3) {
+    border-left-color: var(--sage);
+}
+
+.summary-card:nth-child(4) {
+    border-left-color: var(--brown);
+}
+
+.summary-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .6px;
+}
+
+.summary-value {
+    margin-top: 9px;
+    color: var(--forest);
+    font-size: 25px;
+    font-weight: bold;
+}
+
+/* TABLE */
+
+.table-panel {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 21px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.table-heading h2 {
+    margin: 0;
+    color: var(--forest);
+    font-size: 18px;
+}
+
+.table-heading span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow: auto;
+    max-height: 72vh;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 11px;
+}
+
+thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--forest);
+    color: white;
+    padding: 14px 11px;
+    text-align: center;
+    line-height: 1.5;
+    min-width: 110px;
+    border-right: 1px solid rgba(255,255,255,.12);
+}
+
+thead th:first-child,
+tbody td:first-child,
+tfoot td:first-child {
+    text-align: left;
+    min-width: 160px;
+    position: sticky;
+    left: 0;
+}
+
+thead th:first-child {
+    z-index: 4;
+    background: var(--forest);
+}
+
+tbody td {
+    padding: 13px 11px;
+    text-align: center;
+    border-bottom: 1px solid #EAE4D8;
+    background: white;
+    white-space: nowrap;
+}
+
+tbody tr:nth-child(even) td {
+    background: #F6F4ED;
+}
+
+tbody tr:hover td {
+    background: #E9EDDF;
+}
+
+tbody td:first-child {
+    font-weight: bold;
+    color: var(--forest);
+    z-index: 1;
+}
+
+tbody tr:nth-child(even) td:first-child {
+    background: #F6F4ED;
+}
+
+tbody tr:hover td:first-child {
+    background: #E9EDDF;
+}
+
+tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 15px 11px;
+    text-align: center;
+    font-weight: bold;
+    color: white;
+    background: var(--terracotta);
+    border-right: 1px solid rgba(255,255,255,.15);
+}
+
+tfoot td:first-child {
+    z-index: 3;
+    background: var(--brown);
+    text-align: left;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 35px !important;
+    color: var(--muted);
+}
+
+.loading {
+    opacity: .6;
+    pointer-events: none;
+}
+
+.footer-note {
+    text-align: center;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* MOBILE */
+
+@media(max-width: 700px) {
+    body {
+        padding: 12px;
+    }
+
+    .header {
+        padding: 25px 20px;
+    }
+
+    .filter-panel {
+        align-items: stretch;
+    }
+
+    .filter-group,
+    .filter-group input,
+    .filter-panel button {
+        width: 100%;
+    }
+
+    .table-panel {
+        padding: 12px;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-art">
+    <div class="shape shape-one"></div>
+    <div class="shape shape-two"></div>
+    <div class="shape shape-three"></div>
+    <div class="shape shape-four"></div>
+</div>
+
+<div class="dashboard">
+
+    <header class="header">
+        <div class="header-content">
+            <h1>PSALMS SALES REPORT</h1>
+            <p>Daily Medical Representative Reporting Dashboard</p>
+            <span class="header-tag">DAILY REPORTING DASHBOARD</span>
+        </div>
+    </header>
+
+    <section class="filter-panel">
+
+        <div class="filter-group">
+            <label for="fromDate">FROM DATE</label>
+            <input type="date" id="fromDate">
+        </div>
+
+        <div class="filter-group">
+            <label for="toDate">TO DATE</label>
+            <input type="date" id="toDate">
+        </div>
+
+        <button class="btn-primary" onclick="applyDateFilter()">
+            APPLY FILTER
+        </button>
+
+        <button class="btn-secondary" onclick="clearFilters()">
+            CLEAR FILTER
+        </button>
+
+        <button class="btn-refresh" id="refreshBtn" onclick="loadData()">
+            ↻ REFRESH DATA
+        </button>
+
+    </section>
+
+    <div class="info-row">
+        <div class="status" id="statusMessage">
+            Connecting to reporting database...
+        </div>
+
+        <div class="record-count" id="recordCount">
+            0 CONSOLIDATED RECORDS
+        </div>
+    </div>
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-label">TOTAL RECORDS</div>
+            <div class="summary-value" id="totalRecords">0</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">MED REPS</div>
+            <div class="summary-value" id="totalReps">0</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">BRANCHES</div>
+            <div class="summary-value" id="totalBranches">0</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">PRODUCT COLUMNS</div>
+            <div class="summary-value" id="totalProducts">0</div>
+        </div>
+
+    </section>
+
+    <section class="table-panel">
+
+        <div class="table-heading">
+            <h2>Daily Med Rep SKU Summary</h2>
+            <span>Quantities consolidated by representative and date</span>
+        </div>
+
+        <div class="table-wrap">
+            <table id="reportTable">
+
+                <thead id="tableHead">
+                    <tr>
+                        <th>DATE</th>
+                        <th>NAME OF THE MED REP</th>
+                        <th>BRANCH</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            Loading data...
+                        </td>
+                    </tr>
+                </tbody>
+
+                <tfoot id="tableFooter">
+                    <tr>
+                        <td colspan="3">GRAND TOTAL</td>
+                    </tr>
+                </tfoot>
+
+            </table>
+        </div>
+
+    </section>
+
+    <div class="footer-note">
+        PSALMS SALES REPORT | Automatic data synchronisation every 60 seconds
+    </div>
+
+</div>
+
+<script>
+
+/* =========================================================
+   CONFIGURATION
+   ========================================================= */
+
+// Existing deployed Apps Script Web App URL.
+// Keep this URL if you updated the existing deployment.
+const API_URL =
+"https://script.google.com/macros/s/AKfycbzudHBdkwZk12Sfo1lGjylG4gRwq1L4-iv7k4-qY23b1zK5ZXN_hG_7tGmogE8LKBY_/exec";
+
+// Source spreadsheet structure:
+// Headers: A1:G1
+// Records: A2:G onwards
+
+const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
+
+const SOURCE_HEADERS = {
+    date: [
+        "Timestamp",
+        "Date",
+        "Submission Date",
+        "Date Submitted"
+    ],
+
+    rep: [
+        "NAME OF THE MED REP",
+        "MED REP",
+        "MED REP NAME",
+        "NAME",
+        "REP NAME"
+    ],
+
+    branch: [
+        "BRANCH",
+        "BRANCH NAME",
+        "MED REP BRANCH",
+        "BRANCH/LOCATION",
+        "LOCATION"
+    ]
+};
+
+let rawData = [];
+let consolidatedData = [];
+let displayedData = [];
+
+let productHeaders = [];
+
+let autoRefreshTimer = null;
+let isLoadingData = false;
+
+
+/* =========================================================
+   HEADER AND VALUE HELPERS
+   ========================================================= */
+
+function normalizeHeader(value) {
+    return String(value ?? "")
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
+}
+
+
+function findHeaderIndex(headers, possibleNames) {
+
+    const normalizedHeaders = headers.map(normalizeHeader);
+
+    for (const name of possibleNames) {
+
+        const index = normalizedHeaders.indexOf(
+            normalizeHeader(name)
+        );
+
+        if (index !== -1) return index;
+    }
+
+    return -1;
+}
+
+
+function cleanText(value) {
+    return String(value ?? "").trim();
+}
+
+
+function numberValue(value) {
+
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? value : 0;
+    }
+
+    const cleaned = String(value ?? "")
+        .replace(/,/g, "")
+        .replace(/[^\d.-]/g, "")
+        .trim();
+
+    const number = parseFloat(cleaned);
+
+    return Number.isFinite(number) ? number : 0;
+}
+
+
+function getValue(row, index) {
+
+    if (index < 0 || index >= row.length) {
+        return "";
+    }
+
+    return row[index] ?? "";
+}
+
+
+/* =========================================================
+   DATE HANDLING
+   ========================================================= */
+
+function normalizeDate(value) {
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return "";
+    }
+
+    const str = String(value).trim();
+
+    // ISO date or timestamp
+    const isoMatch = str.match(
+        /^(\d{4})-(\d{2})-(\d{2})/
+    );
+
+    if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+    }
+
+    const parsed = new Date(str);
+
+    if (!isNaN(parsed)) {
+
+        return [
+            parsed.getFullYear(),
+            String(parsed.getMonth() + 1).padStart(2, "0"),
+            String(parsed.getDate()).padStart(2, "0")
+        ].join("-");
+    }
+
+    return "";
+}
+
+
+function formatDate(date) {
+
+    if (!date) return "";
+
+    const parts = date.split("-");
+
+    if (parts.length !== 3) return date;
+
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+
+function formatNumber(value) {
+
+    return Number(value || 0).toLocaleString("en-KE", {
+        maximumFractionDigits: 2
+    });
+
+}
+
+
+/* =========================================================
+   FETCH DATA FROM GOOGLE SHEETS
+   ========================================================= */
+
+function loadData() {
+
+    if (isLoadingData) return;
+
+    isLoadingData = true;
+
+    document.querySelector(".dashboard")
+        .classList.add("loading");
+
+    setStatus("Refreshing data from Google Sheets...");
+
+    const callbackName =
+        "sheetCallback_" + Date.now();
+
+    const script = document.createElement("script");
+
+    let finished = false;
+
+    const timeout = setTimeout(() => {
+
+        finish();
+
+        setStatus(
+            "Connection timed out. Check your Apps Script deployment."
+        );
+
+    }, 30000);
+
+
+    function finish() {
+
+        if (finished) return;
+
+        finished = true;
+
+        clearTimeout(timeout);
+
+        delete window[callbackName];
+
+        if (script.parentNode) {
+            script.parentNode.removeChild(script);
+        }
+
+        isLoadingData = false;
+
+        document.querySelector(".dashboard")
+            .classList.remove("loading");
+    }
+
+
+    window[callbackName] = function(response) {
+
+        finish();
+
+        try {
+
+            if (!response || response.success === false) {
+
+                throw new Error(
+                    response?.message || "Server returned an error."
+                );
+
+            }
+
+            if (!Array.isArray(response.headers)) {
+
+                throw new Error(
+                    "The spreadsheet headers were not returned."
+                );
+
+            }
+
+            if (!Array.isArray(response.records)) {
+
+                throw new Error(
+                    "The spreadsheet records were not returned."
+                );
+
+            }
+
+            processData(response);
+
+            setStatus(
+                "Data successfully refreshed from Google Sheets."
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            setStatus(
+                "Unable to process data: " + error.message
+            );
+
+        }
+
+    };
+
+
+    script.onerror = function() {
+
+        finish();
+
+        setStatus(
+            "Connection failed. Check Apps Script deployment permissions and URL."
+        );
+
+    };
+
+
+    script.src = API_URL +
+        (API_URL.includes("?") ? "&" : "?") +
+        "callback=" + encodeURIComponent(callbackName) +
+        "&_=" + Date.now();
+
+    document.body.appendChild(script);
+
+}
+
+
+/* =========================================================
+   PROCESS GOOGLE SHEETS RESPONSE
+   ========================================================= */
+
+function processData(response) {
+
+    const headers = response.headers;
+
+    const records = response.records;
+
+    if (headers.length !== 7) {
+
+        throw new Error(
+            "Expected seven headers from A1:G1 but received " +
+            headers.length + "."
+        );
+
+    }
+
+    const dateIndex = findHeaderIndex(
+        headers,
+        SOURCE_HEADERS.date
+    );
+
+    const repIndex = findHeaderIndex(
+        headers,
+        SOURCE_HEADERS.rep
+    );
+
+    const branchIndex = findHeaderIndex(
+        headers,
+        SOURCE_HEADERS.branch
+    );
+
+    if (dateIndex === -1) {
+        throw new Error(
+            "Date/Timestamp header not found in A1:G1."
+        );
+    }
+
+    if (repIndex === -1) {
+        throw new Error(
+            "Med Rep name header not found in A1:G1."
+        );
+    }
+
+    if (branchIndex === -1) {
+        throw new Error(
+            "Branch header not found in A1:G1."
+        );
+    }
+
+    // All remaining headers are treated as products.
+    productHeaders = headers.filter((header, index) => {
+
+        return ![
+            dateIndex,
+            repIndex,
+            branchIndex
+        ].includes(index);
+
+    });
+
+    rawData = records;
+
+    const grouped = new Map();
+
+
+    records.forEach(record => {
+
+        const date = normalizeDate(
+            record[headers[dateIndex]]
+        );
+
+        const rep = cleanText(
+            record[headers[repIndex]]
+        );
+
+        const branch = cleanText(
+            record[headers[branchIndex]]
+        );
+
+        if (!date || !rep) return;
+
+        // Consolidate by date and representative.
+        const key = JSON.stringify([
+            date,
+            rep.toUpperCase()
+        ]);
+
+
+        if (!grouped.has(key)) {
+
+            grouped.set(key, {
+
+                date: date,
+
+                rep: rep,
+
+                branches: new Set(),
+
+                products: Array(
+                    productHeaders.length
+                ).fill(0)
+
+            });
+
+        }
+
+
+        const item = grouped.get(key);
+
+        if (branch) {
+            item.branches.add(branch);
+        }
+
+
+        productHeaders.forEach((product, index) => {
+
+            item.products[index] += numberValue(
+                record[product]
+            );
+
+        });
+
+    });
+
+
+    consolidatedData = Array.from(grouped.values())
+
+        .map(item => ({
+
+            date: item.date,
+
+            rep: item.rep,
+
+            branch: Array.from(item.branches).join(", "),
+
+            products: item.products
+
+        }))
+
+        .sort((a, b) => {
+
+            const dateComparison =
+                b.date.localeCompare(a.date);
+
+            if (dateComparison !== 0) {
+                return dateComparison;
+            }
+
+            return a.rep.localeCompare(b.rep);
+
+        });
+
+
+    applyDateFilter();
+
+}
+
+
+/* =========================================================
+   DATE FILTER
+   ========================================================= */
+
+function applyDateFilter() {
+
+    const fromDate =
+        document.getElementById("fromDate").value;
+
+    const toDate =
+        document.getElementById("toDate").value;
+
+
+    if (
+        fromDate &&
+        toDate &&
+        fromDate > toDate
+    ) {
+
+        setStatus(
+            "FROM DATE cannot be later than TO DATE."
+        );
+
+        return;
+
+    }
+
+
+    displayedData = consolidatedData.filter(item => {
+
+        if (fromDate && item.date < fromDate) {
+            return false;
+        }
+
+        if (toDate && item.date > toDate) {
+            return false;
+        }
+
+        return true;
+
+    });
+
+
+    renderTable();
+
+}
+
+
+function clearFilters() {
+
+    document.getElementById("fromDate").value = "";
+
+    document.getElementById("toDate").value = "";
+
+    displayedData = [...consolidatedData];
+
+    renderTable();
+
+    setStatus(
+        "Date filters cleared. Showing all available records."
+    );
+
+}
+
+
+/* =========================================================
+   DYNAMIC TABLE HEADER
+   ========================================================= */
+
+function renderTableHeader() {
+
+    const thead = document.getElementById("tableHead");
+
+    const metadataHeaders = [
+        "DATE",
+        "NAME OF THE MED REP",
+        "BRANCH"
+    ];
+
+    const allHeaders = [
+        ...metadataHeaders,
+        ...productHeaders
+    ];
+
+    thead.innerHTML = `
+        <tr>
+            ${allHeaders.map(header => `
+                <th>${escapeHTML(header)}</th>
+            `).join("")}
+        </tr>
+    `;
+
+}
+
+
+/* =========================================================
+   TABLE RENDERING
+   ========================================================= */
+
+function renderTable() {
+
+    const tbody =
+        document.getElementById("tableBody");
+
+    const footer =
+        document.getElementById("tableFooter");
+
+
+    renderTableHeader();
+
+    tbody.innerHTML = "";
+
+
+    document.getElementById("recordCount").textContent =
+        displayedData.length.toLocaleString() +
+        " CONSOLIDATED RECORDS";
+
+
+    const totalReps = new Set(
+        displayedData.map(item => item.rep.toUpperCase())
+    );
+
+    const totalBranches = new Set();
+
+    displayedData.forEach(item => {
+
+        item.branch.split(",").forEach(branch => {
+
+            if (branch.trim()) {
+                totalBranches.add(branch.trim().toUpperCase());
+            }
+
+        });
+
+    });
+
+
+    document.getElementById("totalRecords").textContent =
+        displayedData.length.toLocaleString();
+
+    document.getElementById("totalReps").textContent =
+        totalReps.size.toLocaleString();
+
+    document.getElementById("totalBranches").textContent =
+        totalBranches.size.toLocaleString();
+
+    document.getElementById("totalProducts").textContent =
+        productHeaders.length.toLocaleString();
+
+
+    const totals = Array(
+        productHeaders.length
+    ).fill(0);
+
+
+    if (!displayedData.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="${3 + productHeaders.length}"
+                    class="empty-message">
+                    No records found for the selected date range.
+                </td>
+            </tr>
+        `;
+
+        renderFooter(totals);
+
+        return;
+
+    }
+
+
+    displayedData.forEach(item => {
+
+        const tr = document.createElement("tr");
+
+
+        const dateCell = document.createElement("td");
+
+        dateCell.textContent = formatDate(item.date);
+
+        tr.appendChild(dateCell);
+
+
+        const repCell = document.createElement("td");
+
+        repCell.textContent = item.rep;
+
+        tr.appendChild(repCell);
+
+
+        const branchCell = document.createElement("td");
+
+        branchCell.textContent =
+            item.branch || "Not specified";
+
+        tr.appendChild(branchCell);
+
+
+        item.products.forEach((quantity, index) => {
+
+            totals[index] += quantity;
+
+            const td = document.createElement("td");
+
+            td.textContent = formatNumber(quantity);
+
+            tr.appendChild(td);
+
+        });
+
+
+        tbody.appendChild(tr);
+
+    });
+
+
+    renderFooter(totals);
+
+}
+
+
+/* =========================================================
+   GRAND TOTAL
+   ========================================================= */
+
+function renderFooter(totals) {
+
+    const footer =
+        document.getElementById("tableFooter");
+
+    footer.innerHTML = `
+        <tr>
+            <td>GRAND TOTAL</td>
+            <td>ALL MED REPS</td>
+            <td>ALL BRANCHES</td>
+
+            ${totals.map(total => `
+                <td>${formatNumber(total)}</td>
+            `).join("")}
+
+        </tr>
+    `;
+
+}
+
+
+/* =========================================================
+   HTML SAFETY
+   ========================================================= */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+
+            "&": "&amp;",
+
+            "<": "&lt;",
+
+            ">": "&gt;",
+
+            '"': "&quot;",
+
+            "'": "&#39;"
+
+        })[character]
+    );
+
+}
+
+
+/* =========================================================
+   STATUS MESSAGE
+   ========================================================= */
+
+function setStatus(message) {
+
+    document.getElementById(
+        "statusMessage"
+    ).textContent = message;
+
+}
+
+
+/* =========================================================
+   AUTO REFRESH
+   ========================================================= */
+
+document.getElementById("fromDate")
+    .addEventListener("change", applyDateFilter);
+
+document.getElementById("toDate")
+    .addEventListener("change", applyDateFilter);
+
+
+function startAutoRefresh() {
+
+    // Initial data retrieval.
+    loadData();
+
+    // Refresh every 60 seconds.
+    if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+    }
+
+    autoRefreshTimer = setInterval(
+        loadData,
+        AUTO_REFRESH_INTERVAL_MS
+    );
+
+}
+
+
+window.addEventListener(
+    "load",
+    startAutoRefresh
+);
+
+</script>
+
+</body>
+</html>
