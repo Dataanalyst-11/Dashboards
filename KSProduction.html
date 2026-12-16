@@ -4,1149 +4,634 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>KENYA SPRINGS PRODUCTION TRACKING</title>
 
 <style>
 :root {
-    --cream: #F5F1E8;
-    --sand: #E8E0D0;
-    --sage: #A3A787;
-    --olive: #596B50;
-    --forest: #354936;
-    --terracotta: #B76E4C;
-    --brown: #59483D;
-    --ink: #302D26;
-    --muted: #81796C;
-    --white: #FFFEFA;
-    --border: #DED5C5;
-    --shadow: 0 12px 32px rgba(64,55,41,.10);
+  --forest: #244b3b;
+  --olive: #68794c;
+  --sage: #a8b89a;
+  --cream: #f6f3e9;
+  --sand: #e7dfca;
+  --terracotta: #b96e4b;
+  --brown: #514437;
+  --white: #ffffff;
+  --muted: #77796e;
+  --border: #e5e1d5;
+  --shadow: 0 5px 20px rgba(36,75,59,.08);
 }
 
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 25px;
-    font-family: Arial, Helvetica, sans-serif;
-    color: var(--ink);
-    background:
-        radial-gradient(circle at 5% 5%, rgba(163,167,135,.35), transparent 28%),
-        radial-gradient(circle at 95% 90%, rgba(183,110,76,.18), transparent 30%),
-        linear-gradient(135deg,#E8E0D0,#F5F1E8 55%,#DADCCB);
-    background-attachment: fixed;
+  margin: 0;
+  padding: 22px;
+  background: var(--cream);
+  color: var(--brown);
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-.background-art {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
+.container {
+  max-width: 1600px;
+  margin: auto;
 }
-
-.shape {
-    position: absolute;
-    border-radius: 50%;
-    opacity: .12;
-}
-
-.shape-one {
-    width: 350px;
-    height: 350px;
-    top: -170px;
-    left: -100px;
-    background: var(--terracotta);
-}
-
-.shape-two {
-    width: 300px;
-    height: 300px;
-    top: 25%;
-    right: -160px;
-    background: var(--olive);
-}
-
-.shape-three {
-    width: 250px;
-    height: 250px;
-    bottom: -130px;
-    left: 15%;
-    background: var(--sage);
-}
-
-.shape-four {
-    width: 180px;
-    height: 180px;
-    bottom: 15%;
-    right: 8%;
-    background: var(--terracotta);
-}
-
-.dashboard {
-    max-width: 1800px;
-    margin: auto;
-    position: relative;
-    z-index: 1;
-}
-
-/* HEADER */
 
 .header {
-    position: relative;
-    overflow: hidden;
-    padding: 35px;
-    border-radius: 22px;
-    background: linear-gradient(120deg,#354936,#596B50 65%,#7D8260);
-    color: white;
-    box-shadow: var(--shadow);
-    margin-bottom: 22px;
-}
-
-.header::after {
-    content: "";
-    position: absolute;
-    width: 280px;
-    height: 280px;
-    right: -80px;
-    top: -150px;
-    border: 35px solid rgba(255,255,255,.12);
-    border-radius: 50%;
-}
-
-.header::before {
-    content: "";
-    position: absolute;
-    width: 170px;
-    height: 170px;
-    right: 180px;
-    bottom: -120px;
-    background: rgba(183,110,76,.45);
-    border-radius: 45%;
-    transform: rotate(35deg);
-}
-
-.header-content {
-    position: relative;
-    z-index: 1;
+  background: var(--forest);
+  color: white;
+  padding: 28px;
+  border-radius: 16px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow);
 }
 
 .header h1 {
-    margin: 0 0 10px;
-    font-size: clamp(23px,3vw,36px);
-    letter-spacing: 1px;
+  margin: 0;
+  font-size: clamp(22px, 3vw, 34px);
+  letter-spacing: .5px;
 }
 
 .header p {
-    margin: 0;
-    color: rgba(255,255,255,.82);
-    font-size: 14px;
+  margin: 9px 0 0;
+  color: #e1e9df;
+  font-size: 14px;
 }
 
-.header-tag {
-    display: inline-block;
-    margin-top: 17px;
-    padding: 8px 14px;
-    border-radius: 30px;
-    background: rgba(255,255,255,.15);
-    border: 1px solid rgba(255,255,255,.22);
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-
-/* FILTERS */
-
-.filter-panel {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 14px;
-    padding: 21px;
-    margin-bottom: 18px;
-    border-radius: 17px;
-    background: rgba(255,254,250,.94);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-}
-
-.filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.filter-group label {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: .8px;
-}
-
-.filter-group input {
-    min-width: 175px;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    font-size: 13px;
-    color: var(--ink);
-    background: var(--cream);
-}
-
-button {
-    border: none;
-    padding: 13px 18px;
-    border-radius: 9px;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 12px;
-    transition: .2s ease;
-}
-
-button:hover {
-    transform: translateY(-2px);
-    filter: brightness(.95);
-}
-
-.btn-primary {
-    color: white;
-    background: var(--olive);
-}
-
-.btn-secondary {
-    color: var(--brown);
-    background: var(--sand);
-}
-
-.btn-refresh {
-    color: white;
-    background: var(--terracotta);
-}
-
-/* STATUS */
-
-.info-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 0 2px 15px;
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
 }
 
 .status {
-    font-size: 12px;
-    color: var(--muted);
+  font-size: 12px;
+  background: rgba(255,255,255,.13);
+  padding: 9px 13px;
+  border-radius: 20px;
 }
 
-.record-count {
-    font-size: 12px;
-    font-weight: bold;
-    color: var(--forest);
-    background: #DCE3D3;
-    padding: 9px 15px;
-    border-radius: 20px;
+.controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+  background: white;
+  border: 1px solid var(--border);
+  padding: 17px;
+  border-radius: 13px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
 }
 
-/* SUMMARY */
-
-.summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
-    gap: 14px;
-    margin-bottom: 20px;
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.summary-card {
-    padding: 19px;
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    box-shadow: var(--shadow);
-    border-left: 5px solid var(--olive);
+.control label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: bold;
 }
 
-.summary-card:nth-child(2) {
-    border-left-color: var(--terracotta);
+input[type="date"] {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--brown);
+  background: white;
 }
 
-.summary-card:nth-child(3) {
-    border-left-color: var(--sage);
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 13px;
 }
 
-.summary-card:nth-child(4) {
-    border-left-color: var(--brown);
+.refresh-btn {
+  background: var(--forest);
+  color: white;
 }
 
-.summary-card:nth-child(5) {
-    border-left-color: #87916D;
+.clear-btn {
+  background: var(--sand);
+  color: var(--brown);
 }
 
-.summary-card:nth-child(6) {
-    border-left-color: #B58C62;
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
 }
 
-.summary-label {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: .6px;
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  min-width: 0;
 }
 
-.summary-value {
-    margin-top: 9px;
-    color: var(--forest);
-    font-size: 25px;
-    font-weight: bold;
+.card.total {
+  background: var(--forest);
+  color: white;
 }
 
-/* TABLE */
+.card-label {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.card.total .card-label {
+  color: #d9e5d8;
+}
+
+.card-value {
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: bold;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  font-size: 18px;
+  color: var(--forest);
+  margin: 25px 0 12px;
+  font-weight: bold;
+}
 
 .table-panel {
-    background: var(--white);
-    border-radius: 18px;
-    padding: 21px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
 .table-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 17px;
+  padding: 17px 19px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .table-heading h2 {
-    margin: 0;
-    color: var(--forest);
-    font-size: 18px;
+  font-size: 17px;
+  color: var(--forest);
+  margin: 0;
 }
 
-.table-heading span {
-    color: var(--muted);
-    font-size: 11px;
+.record-count {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .table-wrap {
-    width: 100%;
-    overflow: auto;
-    max-height: 72vh;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+  overflow-x: auto;
+  max-height: 620px;
 }
 
 table {
-    width: 100%;
-    min-width: 1100px;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: 11px;
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 1050px;
+  font-size: 12px;
 }
 
-thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--forest);
-    color: white;
-    padding: 15px 12px;
-    text-align: center;
-    line-height: 1.5;
-    min-width: 145px;
-    max-width: 210px;
-    white-space: normal;
-    border-right: 1px solid rgba(255,255,255,.12);
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--forest);
+  color: white;
 }
 
-thead th:first-child,
-tbody td:first-child,
-tfoot td:first-child {
-    text-align: left;
-    min-width: 180px;
-    position: sticky;
-    left: 0;
+th, td {
+  padding: 13px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
 
-thead th:first-child {
-    z-index: 4;
-    background: var(--forest);
+th {
+  line-height: 1.5;
+  font-size: 11px;
 }
 
-tbody td {
-    padding: 13px 12px;
-    text-align: center;
-    border-bottom: 1px solid #EAE4D8;
-    background: white;
-    white-space: nowrap;
+tbody tr:nth-child(even) {
+  background: #faf9f4;
 }
 
-tbody tr:nth-child(even) td {
-    background: #F6F4ED;
+tbody tr:hover {
+  background: #edf2e8;
 }
 
-tbody tr:hover td {
-    background: #E9EDDF;
+td.number {
+  text-align: right;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
 }
 
-tbody td:first-child {
-    font-weight: bold;
-    color: var(--forest);
-    z-index: 1;
-}
-
-tbody tr:nth-child(even) td:first-child {
-    background: #F6F4ED;
-}
-
-tbody tr:hover td:first-child {
-    background: #E9EDDF;
+tfoot {
+  background: #e9eee4;
+  color: var(--forest);
+  font-weight: bold;
+  position: sticky;
+  bottom: 0;
 }
 
 tfoot td {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    padding: 15px 12px;
-    text-align: center;
-    font-weight: bold;
-    color: white;
-    background: var(--terracotta);
-    border-right: 1px solid rgba(255,255,255,.15);
+  border-top: 2px solid var(--sage);
 }
 
-tfoot td:first-child {
-    z-index: 3;
-    background: var(--brown);
-    text-align: left;
+.message {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
 }
 
-.empty-message {
-    text-align: center;
-    padding: 35px !important;
-    color: var(--muted);
+.error {
+  color: #a43f32;
+  background: #fff0ed;
+  padding: 15px;
+  border-radius: 9px;
+  margin-bottom: 15px;
+  display: none;
 }
 
-.loading {
-    opacity: .6;
-    pointer-events: none;
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 22px 0 8px;
 }
 
-.footer-note {
-    text-align: center;
-    padding: 18px;
-    color: var(--muted);
-    font-size: 11px;
+@media (max-width: 850px) {
+  body {
+    padding: 12px;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-@media(max-width:700px) {
-    body {
-        padding: 12px;
-    }
+@media (max-width: 480px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
 
-    .header {
-        padding: 25px 20px;
-    }
-
-    .filter-panel {
-        align-items: stretch;
-    }
-
-    .filter-group,
-    .filter-group input,
-    .filter-panel button {
-        width: 100%;
-    }
-
-    .table-panel {
-        padding: 12px;
-    }
-
-    .summary-grid {
-        grid-template-columns: repeat(2,1fr);
-    }
+  .header {
+    padding: 20px;
+  }
 }
 </style>
 </head>
 
 <body>
+<div class="container">
 
-<div class="background-art">
-    <div class="shape shape-one"></div>
-    <div class="shape shape-two"></div>
-    <div class="shape shape-three"></div>
-    <div class="shape shape-four"></div>
-</div>
-
-<div class="dashboard">
-
-<header class="header">
-    <div class="header-content">
+  <header class="header">
+    <div class="header-row">
+      <div>
         <h1>KENYA SPRINGS PRODUCTION TRACKING</h1>
-        <p>Daily Production Monitoring Dashboard</p>
-        <span class="header-tag">PRODUCTION REPORTING DASHBOARD</span>
+        <p>Production overview and product output monitoring</p>
+      </div>
+      <div class="status" id="connectionStatus">Connecting to production data...</div>
     </div>
-</header>
+  </header>
 
-<section class="filter-panel">
+  <div class="error" id="errorBox"></div>
 
-    <div class="filter-group">
-        <label for="fromDate">FROM DATE</label>
-        <input type="date" id="fromDate">
-    </div>
-
-    <div class="filter-group">
-        <label for="toDate">TO DATE</label>
-        <input type="date" id="toDate">
+  <section class="controls">
+    <div class="control">
+      <label for="startDate">FROM DATE</label>
+      <input type="date" id="startDate">
     </div>
 
-    <button class="btn-primary" onclick="applyDateFilter()">
-        APPLY FILTER
-    </button>
-
-    <button class="btn-secondary" onclick="clearFilters()">
-        CLEAR FILTER
-    </button>
-
-    <button class="btn-refresh" onclick="loadData()">
-        ↻ REFRESH DATA
-    </button>
-
-</section>
-
-<div class="info-row">
-    <div class="status" id="statusMessage">
-        Connecting to production database...
+    <div class="control">
+      <label for="endDate">TO DATE</label>
+      <input type="date" id="endDate">
     </div>
 
-    <div class="record-count" id="recordCount">
-        0 PRODUCTION RECORDS
+    <button class="refresh-btn" onclick="loadData()">↻ Refresh Data</button>
+    <button class="clear-btn" onclick="clearDates()">Clear Dates</button>
+  </section>
+
+  <div class="section-title">PRODUCTION SUMMARY</div>
+  <section class="summary" id="summaryCards">
+    <div class="card total">
+      <div class="card-label">Total Production</div>
+      <div class="card-value">Loading...</div>
     </div>
-</div>
+  </section>
 
-<section class="summary-grid">
+  <div class="section-title">PRODUCTION RECORDS</div>
 
-    <div class="summary-card">
-        <div class="summary-label">PRODUCTION RECORDS</div>
-        <div class="summary-value" id="totalRecords">0</div>
-    </div>
-
-    <div class="summary-card">
-        <div class="summary-label">500ML BOTTLES</div>
-        <div class="summary-value" id="product0">0</div>
-    </div>
-
-    <div class="summary-card">
-        <div class="summary-label">1 LTR BOTTLES</div>
-        <div class="summary-value" id="product1">0</div>
-    </div>
-
-    <div class="summary-card">
-        <div class="summary-label">1.5 LTR BOTTLES</div>
-        <div class="summary-value" id="product2">0</div>
-    </div>
-
-    <div class="summary-card">
-        <div class="summary-label">5 LTR BOTTLES</div>
-        <div class="summary-value" id="product3">0</div>
-    </div>
-
-    <div class="summary-card">
-        <div class="summary-label">20 LTR WATER</div>
-        <div class="summary-value" id="product4">0</div>
-    </div>
-
-    <div class="summary-card">
-        <div class="summary-label">10 LTR WATER</div>
-        <div class="summary-value" id="product5">0</div>
-    </div>
-
-</section>
-
-<section class="table-panel">
-
+  <section class="table-panel">
     <div class="table-heading">
-        <h2>Kenya Springs Daily Production Summary</h2>
-        <span>Production quantities by submission date</span>
+      <h2>Daily Production Entries</h2>
+      <div class="record-count" id="recordCount">Loading records...</div>
     </div>
 
     <div class="table-wrap">
-
-        <table id="reportTable">
-
-            <thead id="tableHead"></thead>
-
-            <tbody id="tableBody">
-                <tr>
-                    <td colspan="7" class="empty-message">
-                        Loading production data...
-                    </td>
-                </tr>
-            </tbody>
-
-            <tfoot id="tableFooter"></tfoot>
-
-        </table>
-
+      <table>
+        <thead>
+          <tr id="tableHeaders"></tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td colspan="7" class="message">Loading production records...</td>
+          </tr>
+        </tbody>
+        <tfoot id="tableFooter"></tfoot>
+      </table>
     </div>
+  </section>
 
-</section>
-
-<div class="footer-note">
-    KENYA SPRINGS PRODUCTION TRACKING |
-    Automatic synchronisation every 60 seconds
-</div>
-
+  <div class="footer">
+    KENYA SPRINGS PRODUCTION TRACKING · Automatic refresh every 60 seconds
+    <br>
+    <span id="lastUpdated">Last updated: Waiting for data</span>
+  </div>
 </div>
 
 <script>
+/*
+  IMPORTANT:
+  Replace the URL below with the deployed Google Apps Script Web App URL.
+*/
+const API_URL = "PASTE_YOUR_NEW_APPS_SCRIPT_WEB_APP_URL_HERE";
 
-/* =====================================================
-   CONFIGURATION
-===================================================== */
-
-const API_URL =
-"https://script.google.com/macros/s/AKfycbz5-hBLAKk9m1XthWnyf6_ZJJebRmqS0YXKYU5GWrSvTPnTNDhM_uS0-bfPS2Qx_7r-/exec";
-
-const AUTO_REFRESH_INTERVAL_MS = 60000;
-
-const EXPECTED_HEADERS = [
-    "Timestamp",
-    "KENYA SPRINGS 500ML DRINKING WATER 24`S",
-    "KENYA SPRINGS 1 LTR DRINKING WATER 12`S",
-    "KENYA SPRINGS 1.5 LTR DRINKING WATER 12`S",
-    "KENYA SPRINGS 5LTR DRINKING WATER 4`S",
-    "KENYA SPRINGS 20LTR DRINKING WATER",
-    "KENYA SPRINGS 10LTR DRINKING WATER"
+const HEADERS = [
+  "Timestamp",
+  "KENYA SPRINGS 500ML DRINKING WATER 24'S",
+  "KENYA SPRINGS 1 LTR DRINKING WATER 12'S",
+  "KENYA SPRINGS 1.5 LTR DRINKING WATER 12'S",
+  "KENYA SPRINGS 5LTR DRINKING WATER 4'S",
+  "KENYA SPRINGS 20LTR DRINKING WATER",
+  "KENYA SPRINGS 10LTR DRINKING WATER"
 ];
 
-let rawData = [];
-let displayedData = [];
-let autoRefreshTimer = null;
-let isLoadingData = false;
+let allRows = [];
+let productTotals = [];
 
-
-/* =====================================================
-   HELPERS
-===================================================== */
-
-function normalizeHeader(value) {
-
-    return String(value ?? "")
-        .trim()
-        .toUpperCase()
-        .replace(/[`'’]/g, "")
-        .replace(/[^A-Z0-9]/g, "");
-
+function numberFormat(value) {
+  return Number(value || 0).toLocaleString("en-KE", {
+    maximumFractionDigits: 2
+  });
 }
-
-
-function numberValue(value) {
-
-    if (typeof value === "number") {
-        return Number.isFinite(value) ? value : 0;
-    }
-
-    const cleaned = String(value ?? "")
-        .replace(/,/g, "")
-        .replace(/[^\d.-]/g, "")
-        .trim();
-
-    const number = parseFloat(cleaned);
-
-    return Number.isFinite(number) ? number : 0;
-
-}
-
-
-function formatNumber(value) {
-
-    return Number(value || 0).toLocaleString("en-KE", {
-        maximumFractionDigits: 2
-    });
-
-}
-
-
-function normalizeDate(value) {
-
-    if (!value) return "";
-
-    const str = String(value).trim();
-
-    const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
-
-    if (iso) {
-        return `${iso[1]}-${iso[2]}-${iso[3]}`;
-    }
-
-    const parsed = new Date(str);
-
-    if (isNaN(parsed)) return "";
-
-    return [
-        parsed.getFullYear(),
-        String(parsed.getMonth()+1).padStart(2,"0"),
-        String(parsed.getDate()).padStart(2,"0")
-    ].join("-");
-
-}
-
-
-function formatDate(date) {
-
-    if (!date) return "";
-
-    const parts = date.split("-");
-
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-
-}
-
-
-/* =====================================================
-   FETCH GOOGLE SHEETS DATA
-===================================================== */
 
 function loadData() {
+  if (
+    !API_URL ||
+    API_URL === "https://script.google.com/macros/s/AKfycbyK1UyBk1sG-0OoVu623Y8Q0MxOdBvCSWtOMuKmX5312dZDVOAELPrA5-HX-TNdhJCb/exec"
+  ) {
+    showError("Please paste your deployed Google Apps Script Web App URL into the API_URL setting in this HTML file.");
+    return;
+  }
 
-    if (isLoadingData) return;
+  document.getElementById("connectionStatus").textContent = "Updating...";
+  document.getElementById("errorBox").style.display = "none";
 
-    isLoadingData = true;
+  const callbackName = "productionCallback_" + Date.now();
 
-    document.querySelector(".dashboard")
-        .classList.add("loading");
+  const script = document.createElement("script");
+  script.src =
+    API_URL +
+    "?callback=" + callbackName +
+    "&_=" + Date.now();
 
-    setStatus("Refreshing production data...");
-
-    const callbackName = "productionCallback_" + Date.now();
-
-    const script = document.createElement("script");
-
-    let finished = false;
-
-    const timeout = setTimeout(() => {
-
-        finish();
-
-        setStatus(
-            "Connection timed out. Check Apps Script deployment."
-        );
-
-    },30000);
-
-
-    function finish() {
-
-        if (finished) return;
-
-        finished = true;
-
-        clearTimeout(timeout);
-
-        delete window[callbackName];
-
-        if (script.parentNode) {
-            script.parentNode.removeChild(script);
-        }
-
-        isLoadingData = false;
-
-        document.querySelector(".dashboard")
-            .classList.remove("loading");
-
-    }
-
-
-    window[callbackName] = function(response) {
-
-        finish();
-
-        try {
-
-            if (!response || response.success !== true) {
-
-                throw new Error(
-                    response?.message || "Unable to retrieve spreadsheet data."
-                );
-
-            }
-
-            if (!Array.isArray(response.headers)) {
-                throw new Error("Spreadsheet headers are missing.");
-            }
-
-            if (!Array.isArray(response.records)) {
-                throw new Error("Production records are missing.");
-            }
-
-            processData(response);
-
-            setStatus(
-                "Production data successfully refreshed from Google Sheets."
-            );
-
-        } catch(error) {
-
-            console.error(error);
-
-            setStatus("Error: " + error.message);
-
-        }
-
-    };
-
-
-    script.onerror = function() {
-
-        finish();
-
-        setStatus(
-            "Connection failed. Check Apps Script URL and deployment access."
-        );
-
-    };
-
-
-    script.src = API_URL +
-        (API_URL.includes("?") ? "&" : "?") +
-        "callback=" + encodeURIComponent(callbackName) +
-        "&_=" + Date.now();
-
-    document.body.appendChild(script);
-
-}
-
-
-/* =====================================================
-   PROCESS SPREADSHEET DATA
-===================================================== */
-
-function processData(response) {
-
-    const headers = response.headers;
-
-    const records = response.records;
-
-    if (headers.length !== 7) {
-
+  window[callbackName] = function(response) {
+    try {
+      if (!response || response.success !== true) {
         throw new Error(
-            "Expected seven columns A:G. Received " + headers.length + "."
+          response && response.error
+            ? response.error
+            : "Unable to retrieve production data."
         );
+      }
 
+      if (!Array.isArray(response.rows)) {
+        throw new Error("The Apps Script response does not contain a valid records list.");
+      }
+
+      allRows = response.rows;
+      productTotals = calculateTotals(allRows);
+
+      renderHeaders();
+      applyFilters();
+
+      document.getElementById("connectionStatus").textContent =
+        "Connected · Live data";
+
+      document.getElementById("lastUpdated").textContent =
+        "Last updated: " + new Date().toLocaleString();
+
+    } catch (error) {
+      showError(error.message);
+    } finally {
+      script.remove();
+      delete window[callbackName];
     }
+  };
 
-    // Confirm the seven columns match the agreed structure.
-    const actual = headers.map(normalizeHeader);
+  script.onerror = function() {
+    showError("Could not connect to Google Apps Script. Check the Web App URL and deployment access settings.");
+    script.remove();
+    delete window[callbackName];
+  };
 
-    const expected = EXPECTED_HEADERS.map(normalizeHeader);
-
-    expected.forEach((header,index) => {
-
-        if (actual[index] !== header) {
-
-            throw new Error(
-                "Header mismatch in column " +
-                String.fromCharCode(65 + index) +
-                ". Expected: " + EXPECTED_HEADERS[index] +
-                ". Received: " + headers[index]
-            );
-
-        }
-
-    });
-
-
-    rawData = records.map(record => {
-
-        const row = {};
-
-        headers.forEach(header => {
-            row[header] = record[header] ?? "";
-        });
-
-        return row;
-
-    });
-
-    applyDateFilter();
-
+  document.body.appendChild(script);
 }
 
+function showError(message) {
+  const errorBox = document.getElementById("errorBox");
+  errorBox.textContent = message;
+  errorBox.style.display = "block";
+  document.getElementById("connectionStatus").textContent = "Connection issue";
+}
 
-/* =====================================================
-   DATE FILTER
-===================================================== */
+function calculateTotals(rows) {
+  const totals = Array(6).fill(0);
 
-function applyDateFilter() {
-
-    const fromDate =
-        document.getElementById("fromDate").value;
-
-    const toDate =
-        document.getElementById("toDate").value;
-
-
-    if (fromDate && toDate && fromDate > toDate) {
-
-        setStatus(
-            "FROM DATE cannot be later than TO DATE."
-        );
-
-        return;
-
+  rows.forEach(row => {
+    for (let i = 1; i <= 6; i++) {
+      totals[i - 1] += Number(row[i]) || 0;
     }
+  });
 
-
-    const timestampHeader = EXPECTED_HEADERS[0];
-
-    displayedData = rawData.filter(record => {
-
-        const date = normalizeDate(record[timestampHeader]);
-
-        if (!date) return false;
-
-        if (fromDate && date < fromDate) return false;
-
-        if (toDate && date > toDate) return false;
-
-        return true;
-
-    });
-
-
-    renderTable();
-
+  return totals;
 }
 
-
-function clearFilters() {
-
-    document.getElementById("fromDate").value = "";
-
-    document.getElementById("toDate").value = "";
-
-    displayedData = [...rawData];
-
-    renderTable();
-
-    setStatus(
-        "Date filters cleared. Showing all production records."
-    );
-
+function renderHeaders() {
+  document.getElementById("tableHeaders").innerHTML =
+    HEADERS.map(header => `<th>${escapeHTML(header)}</th>`).join("");
 }
 
+function parseRowDate(value) {
+  if (!value) return null;
 
-/* =====================================================
-   TABLE HEADER
-===================================================== */
+  const date = new Date(value);
+  return isNaN(date.getTime()) ? null : date;
+}
 
-function renderTableHeader() {
+function applyFilters() {
+  const startValue = document.getElementById("startDate").value;
+  const endValue = document.getElementById("endDate").value;
 
-    const thead = document.getElementById("tableHead");
+  const start = startValue ? new Date(startValue + "T00:00:00") : null;
+  const end = endValue ? new Date(endValue + "T23:59:59.999") : null;
 
-    thead.innerHTML = `
-        <tr>
-            ${EXPECTED_HEADERS.map(header => `
-                <th>${escapeHTML(header)}</th>
-            `).join("")}
-        </tr>
+  const filteredRows = allRows.filter(row => {
+    if (!start && !end) return true;
+
+    const date = parseRowDate(row[0]);
+    if (!date) return false;
+
+    if (start && date < start) return false;
+    if (end && date > end) return false;
+
+    return true;
+  });
+
+  renderSummary(filteredRows);
+  renderTable(filteredRows);
+}
+
+function renderSummary(rows) {
+  const totals = calculateTotals(rows);
+  const overallTotal = totals.reduce((sum, value) => sum + value, 0);
+
+  const cards = [
+    {
+      title: "Total Production",
+      value: overallTotal,
+      total: true
+    },
+    {
+      title: HEADERS[1],
+      value: totals[0]
+    },
+    {
+      title: HEADERS[2],
+      value: totals[1]
+    },
+    {
+      title: HEADERS[3],
+      value: totals[2]
+    },
+    {
+      title: HEADERS[4],
+      value: totals[3]
+    },
+    {
+      title: HEADERS[5],
+      value: totals[4]
+    },
+    {
+      title: HEADERS[6],
+      value: totals[5]
+    }
+  ];
+
+  document.getElementById("summaryCards").innerHTML =
+    cards.map(card => `
+      <div class="card ${card.total ? "total" : ""}">
+        <div class="card-label">${escapeHTML(card.title)}</div>
+        <div class="card-value">${numberFormat(card.value)}</div>
+      </div>
+    `).join("");
+}
+
+function renderTable(rows) {
+  const body = document.getElementById("tableBody");
+  const footer = document.getElementById("tableFooter");
+  const totals = calculateTotals(rows);
+
+  document.getElementById("recordCount").textContent =
+    rows.length.toLocaleString() + " production records";
+
+  if (!rows.length) {
+    body.innerHTML = `
+      <tr>
+        <td colspan="7" class="message">No production records found for the selected date range.</td>
+      </tr>
     `;
+  } else {
+    body.innerHTML = rows.map(row => `
+      <tr>
+        <td>${escapeHTML(formatTimestamp(row[0]))}</td>
+        ${row.slice(1, 7).map(value =>
+          `<td class="number">${numberFormat(value)}</td>`
+        ).join("")}
+      </tr>
+    `).join("");
+  }
 
+  footer.innerHTML = `
+    <tr>
+      <td>TOTAL</td>
+      ${totals.map(value =>
+        `<td class="number">${numberFormat(value)}</td>`
+      ).join("")}
+    </tr>
+  `;
 }
 
+function formatTimestamp(value) {
+  if (!value) return "";
 
-/* =====================================================
-   RENDER PRODUCTION TABLE
-===================================================== */
+  const date = parseRowDate(value);
 
-function renderTable() {
+  if (!date) return String(value);
 
-    const tbody = document.getElementById("tableBody");
-
-    const totals = Array(6).fill(0);
-
-    tbody.innerHTML = "";
-
-    renderTableHeader();
-
-
-    document.getElementById("recordCount").textContent =
-        displayedData.length.toLocaleString() +
-        " PRODUCTION RECORDS";
-
-
-    document.getElementById("totalRecords").textContent =
-        displayedData.length.toLocaleString();
-
-
-    if (!displayedData.length) {
-
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="7" class="empty-message">
-                    No production records found for the selected dates.
-                </td>
-            </tr>
-        `;
-
-        renderFooter(totals);
-
-        updateSummary(totals);
-
-        return;
-
-    }
-
-
-    displayedData.forEach(record => {
-
-        const tr = document.createElement("tr");
-
-        const dateCell = document.createElement("td");
-
-        dateCell.textContent = formatDate(
-            normalizeDate(record[EXPECTED_HEADERS[0]])
-        );
-
-        tr.appendChild(dateCell);
-
-
-        for (let i = 1; i <= 6; i++) {
-
-            const quantity = numberValue(
-                record[EXPECTED_HEADERS[i]]
-            );
-
-            totals[i-1] += quantity;
-
-            const td = document.createElement("td");
-
-            td.textContent = formatNumber(quantity);
-
-            tr.appendChild(td);
-
-        }
-
-        tbody.appendChild(tr);
-
-    });
-
-
-    renderFooter(totals);
-
-    updateSummary(totals);
-
+  return date.toLocaleString("en-KE", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
 }
 
-
-/* =====================================================
-   GRAND TOTAL
-===================================================== */
-
-function renderFooter(totals) {
-
-    const footer = document.getElementById("tableFooter");
-
-    footer.innerHTML = `
-        <tr>
-            <td>GRAND TOTAL</td>
-
-            ${totals.map(total => `
-                <td>${formatNumber(total)}</td>
-            `).join("")}
-
-        </tr>
-    `;
-
+function clearDates() {
+  document.getElementById("startDate").value = "";
+  document.getElementById("endDate").value = "";
+  applyFilters();
 }
-
-
-/* =====================================================
-   SUMMARY CARDS
-===================================================== */
-
-function updateSummary(totals) {
-
-    totals.forEach((total,index) => {
-
-        document.getElementById(
-            "product" + index
-        ).textContent = formatNumber(total);
-
-    });
-
-}
-
-
-/* =====================================================
-   HTML SAFETY
-===================================================== */
 
 function escapeHTML(value) {
-
-    return String(value ?? "").replace(
-        /[&<>"']/g,
-        character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[character]
-    );
-
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
 }
 
+document.getElementById("startDate").addEventListener("change", applyFilters);
+document.getElementById("endDate").addEventListener("change", applyFilters);
 
-/* =====================================================
-   STATUS
-===================================================== */
-
-function setStatus(message) {
-
-    document.getElementById(
-        "statusMessage"
-    ).textContent = message;
-
-}
-
-
-/* =====================================================
-   INITIALISE AND AUTO REFRESH
-===================================================== */
-
-document.getElementById("fromDate")
-    .addEventListener("change", applyDateFilter);
-
-document.getElementById("toDate")
-    .addEventListener("change", applyDateFilter);
-
-
-function startAutoRefresh() {
-
-    loadData();
-
-    if (autoRefreshTimer) {
-        clearInterval(autoRefreshTimer);
-    }
-
-    autoRefreshTimer = setInterval(
-        loadData,
-        AUTO_REFRESH_INTERVAL_MS
-    );
-
-}
-
-
-window.addEventListener("load", startAutoRefresh);
-
+loadData();
+setInterval(loadData, 60000);
 </script>
-
 </body>
 </html>
