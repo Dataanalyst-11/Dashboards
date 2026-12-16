@@ -624,6 +624,11 @@ let rawData = [];
 let consolidatedData = [];
 let displayedData = [];
 
+// Automatically fetch the latest spreadsheet data every 60 seconds.
+const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
+let autoRefreshTimer = null;
+let isLoadingData = false;
+
 
 /* =========================================================
    HELPERS
@@ -723,6 +728,10 @@ function loadData() {
         return;
     }
 
+    // Skip this refresh if the previous request is still running.
+    if (isLoadingData) return;
+    isLoadingData = true;
+
     const dashboard = document.querySelector(".dashboard");
     dashboard.classList.add("loading");
 
@@ -734,6 +743,7 @@ function loadData() {
 
     const timeout = setTimeout(() => {
         cleanup();
+        isLoadingData = false;
         dashboard.classList.remove("loading");
         setStatus("Connection timed out. Check your Apps Script deployment and URL.");
     }, 30000);
@@ -746,6 +756,7 @@ function loadData() {
 
     window[callbackName] = function(response) {
         cleanup();
+        isLoadingData = false;
         dashboard.classList.remove("loading");
 
         try {
@@ -766,6 +777,7 @@ function loadData() {
 
     script.onerror = function() {
         cleanup();
+        isLoadingData = false;
         dashboard.classList.remove("loading");
         setStatus("Could not connect. Check the Apps Script Web App URL and deployment access.");
     };
@@ -1034,7 +1046,19 @@ function setStatus(message) {
 document.getElementById("fromDate").addEventListener("change", applyDateFilter);
 document.getElementById("toDate").addEventListener("change", applyDateFilter);
 
-window.addEventListener("load", loadData);
+function startAutoRefresh() {
+    // Fetch immediately when the dashboard opens.
+    loadData();
+
+    // Then fetch the latest data once every minute.
+    if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+    }
+
+    autoRefreshTimer = setInterval(loadData, AUTO_REFRESH_INTERVAL_MS);
+}
+
+window.addEventListener("load", startAutoRefresh);
 
 </script>
 
