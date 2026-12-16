@@ -4,21 +4,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>KENYA SPRINGS PRODUCTION TRACKING</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
-  --forest: #244b3b;
-  --olive: #68794c;
-  --sage: #a8b89a;
-  --cream: #f6f3e9;
-  --sand: #e7dfca;
-  --terracotta: #b96e4b;
-  --brown: #514437;
+  --navy: #14213d;
+  --blue: #246bfd;
+  --cyan: #20c4d8;
+  --yellow: #ffd43b;
+  --orange: #ff783f;
+  --pink: #f0448b;
+  --purple: #8055e8;
+  --green: #16a879;
+  --cream: #fff9ec;
   --white: #ffffff;
-  --muted: #77796e;
-  --border: #e5e1d5;
-  --shadow: 0 3px 12px rgba(36,75,59,.07);
+  --ink: #202b40;
+  --muted: #68738a;
+  --border: rgba(20,33,61,.10);
+  --shadow: 0 8px 24px rgba(20,33,61,.09);
 }
 
 * {
@@ -27,195 +35,305 @@
 
 body {
   margin: 0;
-  padding: 14px;
-  background: var(--cream);
-  color: var(--brown);
-  font-family: Arial, Helvetica, sans-serif;
+  padding: 18px;
+  color: var(--ink);
+  background-color: var(--cream);
+  background-image:
+    linear-gradient(135deg, rgba(32,196,216,.13) 0 12%, transparent 12% 100%),
+    linear-gradient(45deg, transparent 0 72%, rgba(240,68,139,.12) 72% 84%, transparent 84%),
+    linear-gradient(120deg, transparent 0 45%, rgba(255,212,59,.18) 45% 58%, transparent 58%);
+  background-attachment: fixed;
+  font-family: 'Inter', Arial, sans-serif;
 }
 
 .container {
-  max-width: 1600px;
+  max-width: 1650px;
   margin: auto;
+}
+
+/* TYPOGRAPHY */
+
+h1, h2, h3, .section-title, .card-value {
+  font-family: 'Archivo Black', Impact, sans-serif;
+}
+
+h1 {
+  letter-spacing: -.7px;
 }
 
 /* HEADER */
 
 .header {
-  background: var(--forest);
+  position: relative;
+  overflow: hidden;
+  background: var(--navy);
   color: white;
-  padding: 20px 24px;
-  border-radius: 12px;
-  margin-bottom: 14px;
+  padding: 25px 27px;
+  border-radius: 15px;
+  margin-bottom: 15px;
   box-shadow: var(--shadow);
 }
 
-.header h1 {
-  margin: 0;
-  font-size: clamp(20px, 2.5vw, 29px);
-  letter-spacing: .4px;
+.header::before {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  background: var(--blue);
+  right: 110px;
+  top: -115px;
+  transform: rotate(35deg);
+  opacity: .9;
 }
 
-.header p {
-  margin: 6px 0 0;
-  color: #e1e9df;
-  font-size: 12px;
+.header::after {
+  content: "";
+  position: absolute;
+  width: 115px;
+  height: 115px;
+  background: var(--yellow);
+  right: 28px;
+  bottom: -80px;
+  transform: rotate(45deg);
+}
+
+.header-content {
+  position: relative;
+  z-index: 1;
 }
 
 .header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 15px;
   flex-wrap: wrap;
+}
+
+.header h1 {
+  font-size: clamp(21px, 3vw, 32px);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.header p {
+  margin: 8px 0 0;
+  color: #c8d5ee;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .status {
   font-size: 11px;
   background: rgba(255,255,255,.13);
-  padding: 8px 11px;
-  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.2);
+  padding: 9px 13px;
+  border-radius: 30px;
+  color: white;
 }
 
-/* FILTERS */
+/* DATE FILTER PANEL */
 
 .controls {
   display: flex;
-  gap: 9px;
+  gap: 11px;
   flex-wrap: wrap;
   align-items: end;
   background: white;
   border: 1px solid var(--border);
-  padding: 12px;
-  border-radius: 10px;
-  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 17px;
   box-shadow: var(--shadow);
 }
 
 .control {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .control label {
   font-size: 10px;
   color: var(--muted);
-  font-weight: bold;
+  font-weight: 800;
+  letter-spacing: .7px;
 }
 
-input[type="date"] {
-  padding: 8px;
+select, input[type="date"] {
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--brown);
+  border-radius: 7px;
+  color: var(--ink);
   background: white;
+  font-family: 'Inter', Arial, sans-serif;
   font-size: 12px;
+  font-weight: 600;
+  min-height: 38px;
+}
+
+select {
+  min-width: 175px;
+  cursor: pointer;
+}
+
+.date-fields {
+  display: none;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.date-fields.visible {
+  display: flex;
 }
 
 button {
   border: 0;
-  border-radius: 6px;
-  padding: 9px 13px;
+  border-radius: 7px;
+  padding: 10px 15px;
   cursor: pointer;
-  font-weight: bold;
+  font-weight: 800;
   font-size: 11px;
+  font-family: 'Inter', Arial, sans-serif;
+  transition: transform .15s, opacity .15s;
 }
 
 button:hover {
-  opacity: .88;
+  transform: translateY(-1px);
+  opacity: .9;
 }
 
 .refresh-btn {
-  background: var(--forest);
+  background: var(--blue);
   color: white;
 }
 
 .clear-btn {
-  background: var(--sand);
-  color: var(--brown);
+  background: var(--yellow);
+  color: var(--navy);
 }
 
-/* SECTION HEADINGS */
+/* SECTION TITLES */
 
 .section-title {
-  font-size: 16px;
-  color: var(--forest);
-  margin: 17px 0 9px;
-  font-weight: bold;
+  font-size: 17px;
+  color: var(--navy);
+  margin: 20px 0 10px;
+  letter-spacing: -.3px;
 }
 
-/* COMPACT SUMMARY CARDS */
+/* GEOMETRIC SUMMARY CARDS */
 
 .summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 11px;
+  margin-bottom: 17px;
 }
 
 .card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 14px;
-  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
   min-width: 0;
-  min-height: 88px;
+  min-height: 96px;
+  padding: 14px 15px;
+  border-radius: 11px;
+  color: white;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255,255,255,.25);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  width: 85px;
+  height: 85px;
+  right: -28px;
+  bottom: -48px;
+  transform: rotate(45deg);
+  background: rgba(255,255,255,.17);
 }
 
 .card.total {
-  background: var(--forest);
-  color: white;
+  background: var(--navy);
+}
+
+.card.product-1 {
+  background: var(--blue);
+}
+
+.card.product-2 {
+  background: var(--cyan);
+  color: var(--navy);
+}
+
+.card.product-3 {
+  background: var(--purple);
+}
+
+.card.product-4 {
+  background: var(--orange);
+  color: var(--navy);
+}
+
+.card.product-5 {
+  background: var(--pink);
+}
+
+.card.product-6 {
+  background: var(--green);
 }
 
 .card-label {
+  position: relative;
+  z-index: 1;
   font-size: 10px;
-  line-height: 1.35;
-  color: var(--muted);
-  font-weight: bold;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: .3px;
   text-transform: uppercase;
-}
-
-.card.total .card-label {
-  color: #d9e5d8;
+  max-width: 95%;
 }
 
 .card-value {
-  font-size: 23px;
-  font-weight: bold;
-  margin-top: 8px;
-  overflow-wrap: anywhere;
+  position: relative;
+  z-index: 1;
+  font-size: 25px;
+  margin-top: 9px;
+  line-height: 1.1;
 }
 
-/* PRODUCTION TABLE */
+/* TABLE */
 
 .table-panel {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   box-shadow: var(--shadow);
   overflow: hidden;
 }
 
 .table-heading {
-  padding: 12px 15px;
+  padding: 14px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   border-bottom: 1px solid var(--border);
+  background: #fff;
 }
 
 .table-heading h2 {
   font-size: 14px;
-  color: var(--forest);
+  color: var(--navy);
   margin: 0;
 }
 
 .record-count {
   font-size: 11px;
   color: var(--muted);
+  font-weight: 700;
 }
 
 .table-wrap {
@@ -234,12 +352,12 @@ thead {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--forest);
+  background: var(--navy);
   color: white;
 }
 
 th, td {
-  padding: 10px;
+  padding: 11px 10px;
   text-align: left;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
@@ -248,32 +366,33 @@ th, td {
 th {
   line-height: 1.4;
   font-size: 10px;
+  letter-spacing: .2px;
 }
 
 tbody tr:nth-child(even) {
-  background: #faf9f4;
+  background: #f4f8ff;
 }
 
 tbody tr:hover {
-  background: #edf2e8;
+  background: #e9f4ff;
 }
 
 td.number {
   text-align: right;
-  font-weight: bold;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 tfoot {
-  background: #e9eee4;
-  color: var(--forest);
-  font-weight: bold;
+  background: #e9f1ff;
+  color: var(--navy);
+  font-weight: 800;
   position: sticky;
   bottom: 0;
 }
 
 tfoot td {
-  border-top: 2px solid var(--sage);
+  border-top: 2px solid var(--blue);
 }
 
 .message {
@@ -283,25 +402,27 @@ tfoot td {
 }
 
 .error {
-  color: #a43f32;
-  background: #fff0ed;
+  color: #a32929;
+  background: #ffe8e8;
   padding: 12px;
   border-radius: 8px;
   margin-bottom: 12px;
   display: none;
   font-size: 12px;
+  font-weight: 600;
 }
 
 .footer {
   text-align: center;
   color: var(--muted);
   font-size: 10px;
-  padding: 16px 0 5px;
+  padding: 17px 0 5px;
+  font-weight: 600;
 }
 
-/* RESPONSIVE DESIGN */
+/* RESPONSIVE */
 
-@media (max-width: 1000px) {
+@media (max-width: 1050px) {
   .summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -318,16 +439,33 @@ tfoot td {
   }
 
   .card {
-    padding: 10px;
-    min-height: 80px;
+    min-height: 85px;
+    padding: 11px;
   }
 
   .card-value {
-    font-size: 20px;
+    font-size: 21px;
   }
 
   .header {
-    padding: 16px;
+    padding: 18px;
+  }
+
+  .controls {
+    gap: 8px;
+  }
+
+  .date-fields {
+    width: 100%;
+  }
+
+  .date-fields .control {
+    flex: 1;
+    min-width: 125px;
+  }
+
+  .date-fields input {
+    width: 100%;
   }
 }
 
@@ -343,15 +481,21 @@ tfoot td {
 
 <div class="container">
 
-  <header class="header">
-    <div class="header-row">
-      <div>
-        <h1>KENYA SPRINGS PRODUCTION TRACKING</h1>
-        <p>Production overview and product output monitoring</p>
-      </div>
+  <!-- HEADER -->
 
-      <div class="status" id="connectionStatus">
-        Connecting to production data...
+  <header class="header">
+    <div class="header-content">
+      <div class="header-row">
+
+        <div>
+          <h1>KENYA SPRINGS PRODUCTION TRACKING</h1>
+          <p>PRODUCTION PERFORMANCE & OUTPUT MONITORING</p>
+        </div>
+
+        <div class="status" id="connectionStatus">
+          Connecting to production data...
+        </div>
+
       </div>
     </div>
   </header>
@@ -363,21 +507,35 @@ tfoot td {
   <section class="controls">
 
     <div class="control">
-      <label for="startDate">FROM DATE</label>
-      <input type="date" id="startDate">
+      <label for="datePreset">DATE FILTER</label>
+
+      <select id="datePreset">
+        <option value="today">TODAY</option>
+        <option value="yesterday">YESTERDAY</option>
+        <option value="7">LAST 7 DAYS</option>
+        <option value="30">LAST 30 DAYS</option>
+        <option value="60">LAST 60 DAYS</option>
+        <option value="90">LAST 90 DAYS</option>
+        <option value="custom">CUSTOM RANGE</option>
+      </select>
     </div>
 
-    <div class="control">
-      <label for="endDate">TO DATE</label>
-      <input type="date" id="endDate">
+    <div class="date-fields" id="dateFields">
+
+      <div class="control">
+        <label for="startDate">FROM DATE</label>
+        <input type="date" id="startDate">
+      </div>
+
+      <div class="control">
+        <label for="endDate">TO DATE</label>
+        <input type="date" id="endDate">
+      </div>
+
     </div>
 
     <button class="refresh-btn" onclick="loadData()">
-      ↻ Refresh Data
-    </button>
-
-    <button class="clear-btn" onclick="clearDates()">
-      Clear Dates
+      ↻ REFRESH
     </button>
 
   </section>
@@ -389,7 +547,7 @@ tfoot td {
   <section class="summary" id="summaryCards">
 
     <div class="card total">
-      <div class="card-label">Total Production</div>
+      <div class="card-label">TOTAL PRODUCTION</div>
       <div class="card-value">Loading...</div>
     </div>
 
@@ -402,11 +560,13 @@ tfoot td {
   <section class="table-panel">
 
     <div class="table-heading">
-      <h2>Daily Production Entries</h2>
+
+      <h2>DAILY PRODUCTION ENTRIES</h2>
 
       <div class="record-count" id="recordCount">
         Loading records...
       </div>
+
     </div>
 
     <div class="table-wrap">
@@ -438,7 +598,7 @@ tfoot td {
   <div class="footer">
     KENYA SPRINGS PRODUCTION TRACKING
     <br>
-    Automatic refresh every 60 seconds
+    AUTOMATIC REFRESH EVERY 60 SECONDS
     <br>
     <span id="lastUpdated">Last updated: Waiting for data</span>
   </div>
@@ -447,7 +607,7 @@ tfoot td {
 
 <script>
 
-/* GOOGLE APPS SCRIPT API URL */
+/* GOOGLE APPS SCRIPT CONNECTION */
 
 const API_URL = "https://script.google.com/macros/s/AKfycbyK1UyBk1sG-0OoVu623Y8Q0MxOdBvCSWtOMuKmX5312dZDVOAELPrA5-HX-TNdhJCb/exec";
 
@@ -465,17 +625,88 @@ const HEADERS = [
 
 let allRows = [];
 
-/* NUMBER FORMATTING */
+/* NUMBER FORMAT */
 
 function numberFormat(value) {
-
   return Number(value || 0).toLocaleString("en-KE", {
     maximumFractionDigits: 2
   });
-
 }
 
-/* LOAD DATA FROM GOOGLE SHEETS */
+/* DATE HELPERS */
+
+function dateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function parseRowDate(value) {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  return isNaN(date.getTime()) ? null : date;
+}
+
+function getDateRange() {
+  const preset = document.getElementById("datePreset").value;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let start = new Date(today);
+  let end = new Date(today);
+
+  if (preset === "today") {
+    // Today only
+  }
+
+  else if (preset === "yesterday") {
+    start.setDate(start.getDate() - 1);
+    end = new Date(start);
+  }
+
+  else if (["7", "30", "60", "90"].includes(preset)) {
+    start.setDate(start.getDate() - (Number(preset) - 1));
+  }
+
+  else if (preset === "custom") {
+    const from = document.getElementById("startDate").value;
+    const to = document.getElementById("endDate").value;
+
+    if (!from || !to) {
+      return null;
+    }
+
+    start = new Date(from + "T00:00:00");
+    end = new Date(to + "T23:59:59.999");
+
+    if (start > end) {
+      return null;
+    }
+  }
+
+  return {
+    start,
+    end: new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999)
+  };
+}
+
+/* DATE PRESET VISIBILITY */
+
+function updateDateControls() {
+  const preset = document.getElementById("datePreset").value;
+
+  const fields = document.getElementById("dateFields");
+
+  fields.classList.toggle("visible", preset === "custom");
+
+  applyFilters();
+}
+
+/* LOAD DATA */
 
 function loadData() {
 
@@ -498,45 +729,33 @@ function loadData() {
     try {
 
       if (!response || response.success !== true) {
-
         throw new Error(
           response && response.error
             ? response.error
             : "Unable to retrieve production data."
         );
-
       }
 
       if (!Array.isArray(response.rows)) {
-
-        throw new Error(
-          "Invalid production records returned by the API."
-        );
-
+        throw new Error("Invalid production records returned by the API.");
       }
 
       allRows = response.rows;
 
       renderHeaders();
-
       applyFilters();
 
       document.getElementById("connectionStatus").textContent =
-        "Connected · Live data";
+        "CONNECTED · LIVE DATA";
 
       document.getElementById("lastUpdated").textContent =
         "Last updated: " + new Date().toLocaleString();
 
     } catch (error) {
-
       showError(error.message);
-
     } finally {
-
       script.remove();
-
       delete window[callbackName];
-
     }
 
   };
@@ -548,51 +767,42 @@ function loadData() {
     );
 
     script.remove();
-
     delete window[callbackName];
 
   };
 
   document.body.appendChild(script);
-
 }
 
-/* ERROR MESSAGE */
+/* ERROR DISPLAY */
 
 function showError(message) {
 
   const errorBox = document.getElementById("errorBox");
 
   errorBox.textContent = message;
-
   errorBox.style.display = "block";
 
   document.getElementById("connectionStatus").textContent =
-    "Connection issue";
-
+    "CONNECTION ISSUE";
 }
 
-/* CALCULATE PRODUCT TOTALS */
+/* CALCULATE TOTALS */
 
 function calculateTotals(rows) {
 
   const totals = Array(6).fill(0);
 
   rows.forEach(row => {
-
     for (let i = 1; i <= 6; i++) {
-
       totals[i - 1] += Number(row[i]) || 0;
-
     }
-
   });
 
   return totals;
-
 }
 
-/* DISPLAY TABLE HEADINGS */
+/* TABLE HEADINGS */
 
 function renderHeaders() {
 
@@ -603,59 +813,38 @@ function renderHeaders() {
 
 }
 
-/* DATE PARSING */
-
-function parseRowDate(value) {
-
-  if (!value) return null;
-
-  const date = new Date(value);
-
-  return isNaN(date.getTime()) ? null : date;
-
-}
-
 /* APPLY DATE FILTERS */
 
 function applyFilters() {
 
-  const startValue =
-    document.getElementById("startDate").value;
+  const range = getDateRange();
 
-  const endValue =
-    document.getElementById("endDate").value;
+  if (!range) {
 
-  const start = startValue
-    ? new Date(startValue + "T00:00:00")
-    : null;
+    renderSummary([]);
+    renderTable([]);
 
-  const end = endValue
-    ? new Date(endValue + "T23:59:59.999")
-    : null;
+    document.getElementById("recordCount").textContent =
+      "Select a valid date range";
+
+    return;
+  }
 
   const filteredRows = allRows.filter(row => {
-
-    if (!start && !end) return true;
 
     const date = parseRowDate(row[0]);
 
     if (!date) return false;
 
-    if (start && date < start) return false;
-
-    if (end && date > end) return false;
-
-    return true;
+    return date >= range.start && date <= range.end;
 
   });
 
   renderSummary(filteredRows);
-
   renderTable(filteredRows);
-
 }
 
-/* RENDER SUMMARY CARDS */
+/* SUMMARY CARDS */
 
 function renderSummary(rows) {
 
@@ -667,39 +856,45 @@ function renderSummary(rows) {
   const cards = [
 
     {
-      title: "Total Production",
+      title: "TOTAL PRODUCTION",
       value: overallTotal,
-      total: true
+      className: "total"
     },
 
     {
       title: HEADERS[1],
-      value: totals[0]
+      value: totals[0],
+      className: "product-1"
     },
 
     {
       title: HEADERS[2],
-      value: totals[1]
+      value: totals[1],
+      className: "product-2"
     },
 
     {
       title: HEADERS[3],
-      value: totals[2]
+      value: totals[2],
+      className: "product-3"
     },
 
     {
       title: HEADERS[4],
-      value: totals[3]
+      value: totals[3],
+      className: "product-4"
     },
 
     {
       title: HEADERS[5],
-      value: totals[4]
+      value: totals[4],
+      className: "product-5"
     },
 
     {
       title: HEADERS[6],
-      value: totals[5]
+      value: totals[5],
+      className: "product-6"
     }
 
   ];
@@ -708,7 +903,7 @@ function renderSummary(rows) {
 
     cards.map(card => `
 
-      <div class="card ${card.total ? "total" : ""}">
+      <div class="card ${card.className}">
 
         <div class="card-label">
           ${escapeHTML(card.title)}
@@ -724,7 +919,7 @@ function renderSummary(rows) {
 
 }
 
-/* RENDER PRODUCTION TABLE */
+/* PRODUCTION RECORDS TABLE */
 
 function renderTable(rows) {
 
@@ -740,13 +935,11 @@ function renderTable(rows) {
   if (!rows.length) {
 
     body.innerHTML = `
-
       <tr>
         <td colspan="7" class="message">
           No production records found for the selected date range.
         </td>
       </tr>
-
     `;
 
   } else {
@@ -760,11 +953,7 @@ function renderTable(rows) {
         </td>
 
         ${row.slice(1, 7).map(value => `
-
-          <td class="number">
-            ${numberFormat(value)}
-          </td>
-
+          <td class="number">${numberFormat(value)}</td>
         `).join("")}
 
       </tr>
@@ -780,17 +969,12 @@ function renderTable(rows) {
       <td>TOTAL</td>
 
       ${totals.map(value => `
-
-        <td class="number">
-          ${numberFormat(value)}
-        </td>
-
+        <td class="number">${numberFormat(value)}</td>
       `).join("")}
 
     </tr>
 
   `;
-
 }
 
 /* FORMAT TIMESTAMP */
@@ -804,46 +988,33 @@ function formatTimestamp(value) {
   if (!date) return String(value);
 
   return date.toLocaleString("en-KE", {
-
     day: "2-digit",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit"
-
   });
 
 }
 
-/* CLEAR DATE FILTERS */
-
-function clearDates() {
-
-  document.getElementById("startDate").value = "";
-
-  document.getElementById("endDate").value = "";
-
-  applyFilters();
-
-}
-
-/* PREVENT HTML INJECTION */
+/* ESCAPE HTML */
 
 function escapeHTML(value) {
 
   return String(value ?? "").replace(/[&<>"']/g, character => ({
-
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-
   })[character]);
 
 }
 
-/* DATE FILTER EVENTS */
+/* EVENT LISTENERS */
+
+document.getElementById("datePreset")
+  .addEventListener("change", updateDateControls);
 
 document.getElementById("startDate")
   .addEventListener("change", applyFilters);
@@ -851,11 +1022,16 @@ document.getElementById("startDate")
 document.getElementById("endDate")
   .addEventListener("change", applyFilters);
 
-/* INITIAL DATA LOAD */
+/* INITIAL DATE FILTER: TODAY */
 
+document.getElementById("datePreset").value = "today";
+
+/* INITIAL LOAD */
+
+updateDateControls();
 loadData();
 
-/* AUTO REFRESH EVERY 60 SECONDS */
+/* AUTOMATIC REFRESH EVERY 60 SECONDS */
 
 setInterval(loadData, 60000);
 
