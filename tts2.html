@@ -200,7 +200,11 @@
     "orgbranch-6a588d19cd53be440eda95d1": "Silvergates Health Solutions",
     "orgbranch-6a588cbdcd53be440ed40590": "Nolimit Healthcare",
     "orgbranch-6908bd8a4397ba1eb009baf2": "Rongai Retail",
-    "orgbranch-6a588c18cd53be440ec8a011": "Kawangware Retail 2"
+    "orgbranch-6908bd8a4397ba1eb009baf2": "Rongai Retail",
+    "orgbranch-6a588c18cd53be440ec8a011": "Kawangware Retail 2",
+   "orgbranch-6aede2bf10ab06791b2c6222" : "Chavakali",
+   "orgbranch-6afd53772e4adf8e7557ac1f" : "Keroka",
+   "orgbranch-6afd538d2e4adf8e7558a39f" : "Lodwar"
   };
 
   const HIGH_VALUE_RETAIL_IDS = new Set(["orgbranch-6a588cbdcd53be440ed40590", "orgbranch-6908be314397ba1eb00cbd10"]);
@@ -498,7 +502,7 @@
     "Pharmaweb Migori": "Pharmaweb Mig-or-ee", "Mombasa Retail": "Mom-basa Retail",
     "Kitui Retail": "Kit-oo-ee Retail", "Silvergates Health Solutions": "Silvergates Health Solutions",
     "Nolimit Healthcare": "Nolimit Healthcare", "Rongai Retail": "Rong-ai Retail",
-    "Kawangware Retail 2": "Ka-wang-ware Retail Two"
+    "Kawangware Retail 2": "Ka-wang-ware Retail Two", "Chavakali": "cha-va-KAH-lee ","Keroka": "keh-ROH-kah","Lodwar": " LOH-dwar"
   };
 
   function formatPctForSpeech(pct) {
@@ -623,10 +627,10 @@
     if (!withData.length) return;
 
     const customAnnouncementOrder = [
-      "Kakamega", "Embu", "Mombasa Wholesale", "Philmed Eldoret",
-      "Philmed Malindi", "Kisii","Migori","Kericho", "Karatina",
+      "Nakuru", "Embu", "Mombasa Wholesale", "Philmed Eldoret","Lodwar",
+      "Philmed Malindi", "Kisii","Keroka","Migori","Keroka","Kericho", "Karatina",
       "Nanyuki", "Meru", "Ol Kalou", "Arms Narok Wholesale",
-      "Nakuru", "Philton"
+      "Kakamega","Chavakali", "Philton"
     ];
 
     let text = `Branch Sales Alert. `;
