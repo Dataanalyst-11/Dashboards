@@ -908,41 +908,68 @@
   }
 
   function getTargetMultiplier(dateStr, branchId) {
-    // Special target multipliers (daily reductions + last-weekday double gifting)
-    // apply ONLY to wholesale branches.  Semi-wholesale and retail branches
-    // always use their fixed/set targets (150K / 80K / 50K) — no special
-    // multiplier and no "SPECIAL TARGET / DOUBLE GIFTING ACTIVE" badge.
+    // Double Gifting schedule for 22–24 December 2026.
+    // This replaces all previous last-weekday-of-month Double Gifting rules.
+    // Double Gifting applies only to wholesale branches and only when the
+    // dashboard is displaying today's data.
     if (!isWholesaleBranchId(branchId)) return 1;
 
     const dateSelectVal = document.getElementById("dateSelect").value;
     const todayStr = formatDate(getToday());
     if (dateSelectVal !== "today" || dateStr !== todayStr) return 1;
 
+    const DOUBLE_GIFTING_SCHEDULE = {
+      "2026-12-22": new Set([
+        "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
+        "orgbranch-685001217d3c6f75c8c1d491"  // Meru
+      ]),
+      "2026-12-23": new Set([
+        "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
+        "orgbranch-68455bea76bd774c32f031cc", // Kitengela
+        "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
+      ])
+    };
+
+    // Thursday 24 December: every other wholesale branch gets Double Gifting.
+    const scheduledBranches = DOUBLE_GIFTING_SCHEDULE[dateStr];
+    if (scheduledBranches && scheduledBranches.has(branchId)) return 1.5;
+
+    if (dateStr === "2026-12-24") {
+      const alreadyScheduled = new Set([
+        "orgbranch-6850015d7d3c6f75c8c1d680", // Tuesday: Kitui Wholesale
+        "orgbranch-685001217d3c6f75c8c1d491", // Tuesday: Meru
+        "orgbranch-684593b176bd774c32f150c6", // Wednesday: Kawangware Wholesale
+        "orgbranch-68455bea76bd774c32f031cc", // Wednesday: Kitengela
+        "orgbranch-685002137d3c6f75c8c1db4f"  // Wednesday: Rongai Wholesale
+      ]);
+
+      if (!alreadyScheduled.has(branchId)) return 1.5;
+    }
+
+    // Retain the existing weekday target-reduction logic outside the
+    // explicitly scheduled Double Gifting dates.
     const dateObj = new Date(dateStr + "T00:00:00");
     const dayOfWeek = dateObj.getDay();
 
-    function isLastWeekdayOfMonth(date, targetDay) {
-      if (date.getDay() !== targetDay) return false;
-      const lastDayOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0);
-      return date.getDate() + 7 > lastDayOfMonth.getDate();
-    }
-
-    if (dayOfWeek === 2 && isLastWeekdayOfMonth(dateObj, 2) && branchId === ID_KITUI) return 1.5;
-    if (dayOfWeek === 3 && isLastWeekdayOfMonth(dateObj, 3) && branchId === ID_KAWANGWARE) return 1.5;
-    if (dayOfWeek === 5 && isLastWeekdayOfMonth(dateObj, 5) && (branchId === ID_KITENGEELA || branchId === ID_RONGAI) ) return 1.5;
-    if (dayOfWeek === 4 && isLastWeekdayOfMonth(dateObj, 4)) {
-      if (![ID_KITUI, ID_KAWANGWARE, ID_KITENGEELA, ID_RONGAI].includes(branchId)) return 1.5;
-    }
-
     if (dayOfWeek === 1) return 0.7;
-    if (dayOfWeek === 2) return (branchId === ID_KAWANGWARE || branchId === ID_RONGAI) ? 0.6 : 0.8;
-    if (dayOfWeek === 3) return (branchId === ID_KAWANGWARE || branchId === ID_RONGAI) ? 0.8 : 0.6;
+    if (dayOfWeek === 2) {
+      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.6 : 0.8;
+    }
+    if (dayOfWeek === 3) {
+      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.8 : 0.6;
+    }
     if (dayOfWeek === 4) {
-      if (branchId === ID_KITENGEELA || branchId === ID_KAWANGWARE || branchId === ID_RONGAI) return 0.6;
+      if (branchId === "orgbranch-68455bea76bd774c32f031cc" ||
+          branchId === "orgbranch-684593b176bd774c32f150c6" ||
+          branchId === "orgbranch-685002137d3c6f75c8c1db4f") return 0.6;
       return 0.8;
     }
     if (dayOfWeek === 5) {
-      if (branchId === ID_KAWANGWARE || branchId === ID_RONGAI || branchId === ID_KITENGEELA) return 0.8;
+      if (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+          branchId === "orgbranch-685002137d3c6f75c8c1db4f" ||
+          branchId === "orgbranch-68455bea76bd774c32f031cc") return 0.8;
       return 0.6;
     }
     if (dayOfWeek === 0) return 0.5;
