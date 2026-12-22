@@ -251,8 +251,8 @@
     return "";
   }
 
-  // DOUBLE GIFTING SCHEDULE — 22, 23 and 24 December 2026.
-  // Previous month-end special schedules have been removed.
+  // SPECIAL TARGET SCHEDULE — 22, 23 and 24 December 2026.
+  // Double Gifting branches retain a 150% target on their assigned day.
   const DOUBLE_GIFTING_TODAY = new Set([
     "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
     "orgbranch-685001217d3c6f75c8c1d491"  // Meru
@@ -264,23 +264,44 @@
     "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
   ]);
 
-  const DOUBLE_GIFTING_DATES = {
-    "2026-12-22": DOUBLE_GIFTING_TODAY,
-    "2026-12-23": DOUBLE_GIFTING_WEDNESDAY
-  };
+  // These branches have a Double Gifting allocation on either Tuesday or Wednesday.
+  // On Thursday they use the normal 100% target, not the 60% special target.
+  const ANY_DOUBLE_GIFTING_BRANCH = new Set([
+    ...DOUBLE_GIFTING_TODAY,
+    ...DOUBLE_GIFTING_WEDNESDAY
+  ]);
+
+  const TUESDAY_60_PERCENT_BRANCHES = new Set([
+    "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
+    "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
+  ]);
 
   function getTargetMultiplier(dateStr, branchId) {
-    // Tuesday 22 Dec: Kitui Wholesale and Meru.
-    // Wednesday 23 Dec: Kawangware Wholesale, Kitengela and Rongai Wholesale.
-    // Thursday 24 Dec: every other wholesale branch.
-    if (dateStr === "2026-12-22" && DOUBLE_GIFTING_TODAY.has(branchId)) return 1.5;
-    if (dateStr === "2026-12-23" && DOUBLE_GIFTING_WEDNESDAY.has(branchId)) return 1.5;
-    if (
-      dateStr === "2026-12-24" &&
-      WHOLESALE_BRANCH_IDS.has(branchId) &&
-      !DOUBLE_GIFTING_TODAY.has(branchId) &&
-      !DOUBLE_GIFTING_WEDNESDAY.has(branchId)
-    ) return 1.5;
+    // Tuesday 22 December 2026:
+    // Kitui and Meru have Double Gifting (150%).
+    // Kawangware Wholesale and Rongai Wholesale have a 60% special target.
+    // All remaining branches have an 80% special target.
+    if (dateStr === "2026-12-22") {
+      if (DOUBLE_GIFTING_TODAY.has(branchId)) return 1.5;
+      if (TUESDAY_60_PERCENT_BRANCHES.has(branchId)) return 0.6;
+      return 0.8;
+    }
+
+    // Wednesday 23 December 2026:
+    // Kawangware Wholesale, Kitengela and Rongai Wholesale have Double Gifting (150%).
+    // All other branches have a 60% special target.
+    if (dateStr === "2026-12-23") {
+      if (DOUBLE_GIFTING_WEDNESDAY.has(branchId)) return 1.5;
+      return 0.6;
+    }
+
+    // Thursday 24 December 2026:
+    // Branches allocated Double Gifting on Tuesday or Wednesday use the normal target.
+    // All other branches have a 60% special target.
+    if (dateStr === "2026-12-24") {
+      if (ANY_DOUBLE_GIFTING_BRANCH.has(branchId)) return 1.0;
+      return 0.6;
+    }
 
     // Keep the normal daily target multipliers outside the special schedule dates.
     const todayStr = formatDate(getToday());
