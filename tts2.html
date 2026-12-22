@@ -244,42 +244,45 @@
     return "";
   }
 
-  const ID_KAWANGWARE = "orgbranch-684593b176bd774c32f150c6";
-  const ID_RONGAI = "orgbranch-685002137d3c6f75c8c1db4f";
-  const ID_KITENGEELA = "orgbranch-68455bea76bd774c32f031cc";
-  const ID_KITUI = "orgbranch-6850015d7d3c6f75c8c1d680";
+  // DOUBLE GIFTING SCHEDULE — 22, 23 and 24 December 2026.
+  // All previous month-end special scheduling rules have been removed.
+  const DOUBLE_GIFTING_TODAY = new Set([
+    "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
+    "orgbranch-685001217d3c6f75c8c1d491"  // Meru
+  ]);
+
+  const DOUBLE_GIFTING_WEDNESDAY = new Set([
+    "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
+    "orgbranch-68455bea76bd774c32f031cc", // Kitengela
+    "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
+  ]);
 
   function getTargetMultiplier(dateStr, branchId) {
+    // Tuesday 22 December: Kitui Wholesale and Meru.
+    if (dateStr === "2026-12-22" && DOUBLE_GIFTING_TODAY.has(branchId)) return 1.5;
+
+    // Wednesday 23 December: Kawangware Wholesale, Kitengela and Rongai Wholesale.
+    if (dateStr === "2026-12-23" && DOUBLE_GIFTING_WEDNESDAY.has(branchId)) return 1.5;
+
+    // Thursday 24 December: all remaining wholesale branches.
+    if (
+      dateStr === "2026-12-24" &&
+      WHOLESALE_BRANCH_IDS.has(branchId) &&
+      !DOUBLE_GIFTING_TODAY.has(branchId) &&
+      !DOUBLE_GIFTING_WEDNESDAY.has(branchId)
+    ) return 1.5;
+
+    // Retain the normal daily target multipliers outside the special schedule.
     const todayStr = formatDate(getToday());
     if (dateStr !== todayStr) return 1;
 
-    const dateObj = new Date(dateStr + "T00:00:00");
-    const dayOfWeek = dateObj.getDay();
-
-    function isLastWeekdayOfMonth(date, targetDay) {
-      if (date.getDay() !== targetDay) return false;
-      const lastDayOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0);
-      return date.getDate() + 7 > lastDayOfMonth.getDate();
-    }
-
-    if (dayOfWeek === 2 && isLastWeekdayOfMonth(dateObj, 2) && branchId === ID_KITUI) return 1.5;
-    if (dayOfWeek === 3 && isLastWeekdayOfMonth(dateObj, 3) && branchId === ID_KAWANGWARE) return 1.5;
-    if (dayOfWeek === 5 && isLastWeekdayOfMonth(dateObj, 5) && (branchId === ID_KITENGEELA || branchId === ID_RONGAI)) return 1.5;
-    if (dayOfWeek === 4 && isLastWeekdayOfMonth(dateObj, 4)) {
-      if (![ID_KITUI, ID_KAWANGWARE, ID_KITENGEELA, ID_RONGAI].includes(branchId)) return 1.5;
-    }
+    const dayOfWeek = new Date(dateStr + "T00:00:00").getDay();
 
     if (dayOfWeek === 1) return 0.7;
-    if (dayOfWeek === 2) return (branchId === ID_KAWANGWARE || branchId === ID_RONGAI) ? 0.6 : 0.8;
-    if (dayOfWeek === 3) return (branchId === ID_KAWANGWARE || branchId === ID_RONGAI) ? 0.8 : 0.6;
-    if (dayOfWeek === 4) {
-      if (branchId === ID_KITENGEELA || branchId === ID_KAWANGWARE || branchId === ID_RONGAI) return 0.6;
-      return 0.8;
-    }
-    if (dayOfWeek === 5) {
-      if (branchId === ID_KAWANGWARE || branchId === ID_RONGAI || branchId === ID_KITENGEELA) return 0.8;
-      return 0.6;
-    }
+    if (dayOfWeek === 2) return 0.8;
+    if (dayOfWeek === 3) return 0.6;
+    if (dayOfWeek === 4) return 0.8;
+    if (dayOfWeek === 5) return 0.6;
     if (dayOfWeek === 0) return 0.5;
     return 1.0;
   }
