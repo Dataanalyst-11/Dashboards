@@ -73,7 +73,7 @@
     <div class="wave-bar" style="animation-delay: 0.8s;"></div>
   </div>
   <div class="reader-timestamp" id="lastUpdated">Awaiting Data...</div>
-  <div class="reader-timestamp" id="lastSpoken" style="font-size: 16px; color: #64748b; margin-bottom: 20px; font-weight: 500;">Last TTS: Never</div>
+  <div class="reader-timestamp" id="lastSpoken" style="font-size: 16px; color: #64748b; margin-bottom: 20px; font-weight: 500;">Last Announcement: Never</div>
   <div class="reader-status">Automated Performance Reader</div>
   
   <button id="activateAudioBtn" class="activate-btn" onclick="enableAudio()">🔇 Activate TTS</button>
@@ -87,7 +87,8 @@
 
 <script>
   window.API_CONFIG = {
-    API_URL: "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/"
+    API_URL: "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/",
+    BEIBORA_API_URL: "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/beibora/"
   };
 </script>
 
@@ -200,11 +201,13 @@
     "orgbranch-6a588d19cd53be440eda95d1": "Silvergates Health Solutions",
     "orgbranch-6a588cbdcd53be440ed40590": "Nolimit Healthcare",
     "orgbranch-6908bd8a4397ba1eb009baf2": "Rongai Retail",
-    "orgbranch-6908bd8a4397ba1eb009baf2": "Rongai Retail",
     "orgbranch-6a588c18cd53be440ec8a011": "Kawangware Retail 2",
-   "orgbranch-6aede2bf10ab06791b2c6222" : "Chavakali",
-   "orgbranch-6afd53772e4adf8e7557ac1f" : "Keroka",
-   "orgbranch-6afd538d2e4adf8e7558a39f" : "Lodwar"
+    "orgbranch-6a74b425a74cd8c01f57e287": "Bei Bora Head Office",
+    "orgbranch-6a74b353a74cd8c01f57e046": "Bei Bora Githurai",
+    "orgbranch-6a74b35fa74cd8c01f57e0c7": "Bei Bora Kitengela",
+    "orgbranch-6a74b34da74cd8c01f57e006": "Bei Bora Thika",
+    "orgbranch-6a74b358a74cd8c01f57e086": "Bei Bora Rongai",
+    "orgbranch-6aa000f3374af26d46f95a9a": "Bei Bora Shoppers"
   };
 
   const HIGH_VALUE_RETAIL_IDS = new Set(["orgbranch-6a588cbdcd53be440ed40590", "orgbranch-6908be314397ba1eb00cbd10"]);
@@ -218,6 +221,10 @@
     "orgbranch-6a588d82cd53be440ee3078b", "orgbranch-6a589046cd53be440e2444b8", "orgbranch-6a588df2cd53be440eec1dca",
     "orgbranch-6909a662c9bd2cf7596be81d", "orgbranch-6908bd8a4397ba1eb009baf2", "orgbranch-6a588d19cd53be440eda95d1",
     "orgbranch-6a588c18cd53be440ec8a011"
+  ]);
+  const BEIBORA_BRANCH_IDS = new Set([
+    "orgbranch-6a74b425a74cd8c01f57e287", "orgbranch-6a74b353a74cd8c01f57e046", "orgbranch-6a74b35fa74cd8c01f57e0c7",
+    "orgbranch-6a74b34da74cd8c01f57e006", "orgbranch-6a74b358a74cd8c01f57e086", "orgbranch-6aa000f3374af26d46f95a9a"
   ]);
   const WHOLESALE_BRANCH_IDS = new Set(
     Object.keys(branchNames).filter(id => !RETAIL_BRANCH_IDS.has(id) && !SEMI_WHOLESALE_BRANCH_IDS.has(id))
@@ -244,9 +251,8 @@
     return "";
   }
 
-  
   // SPECIAL TARGET SCHEDULE — 22, 23 and 24 December 2026.
-
+  // Double Gifting branches retain a 150% target on their assigned day.
   const DOUBLE_GIFTING_TODAY = new Set([
     "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
     "orgbranch-685001217d3c6f75c8c1d491"  // Meru
@@ -258,7 +264,8 @@
     "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
   ]);
 
-  // All branches assigned Double Gifting on Tuesday or Wednesday.
+  // These branches have a Double Gifting allocation on either Tuesday or Wednesday.
+  // On Thursday they use the normal 100% target, not the 60% special target.
   const ANY_DOUBLE_GIFTING_BRANCH = new Set([
     ...DOUBLE_GIFTING_TODAY,
     ...DOUBLE_GIFTING_WEDNESDAY
@@ -269,61 +276,76 @@
     "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
   ]);
 
-  function getTargetMultiplier(dateStr, branchId) {
-
-    // TUESDAY 22 DECEMBER 2026
-    // Double Gifting branches: 150%
-    // Kawangware and Rongai Wholesale: 60%
-    // All other branches: 80%
-
-    if (dateStr === "2026-12-22") {
-      if (DOUBLE_GIFTING_TODAY.has(branchId)) return 1.5;
-
-      if (TUESDAY_60_PERCENT_BRANCHES.has(branchId)) return 0.6;
-
-      return 0.8;
-    }
-
-    // WEDNESDAY 23 DECEMBER 2026
-    // Double Gifting branches: 150%
-    // All other branches: 60%
-
-    if (dateStr === "2026-12-23") {
-      if (DOUBLE_GIFTING_WEDNESDAY.has(branchId)) return 1.5;
-
-      return 0.6;
-    }
-
-    // THURSDAY 24 DECEMBER 2026
-    // Double Gifting branches: normal target (100%)
-    // All other branches: 60%
-
-    if (dateStr === "2026-12-24") {
-      if (ANY_DOUBLE_GIFTING_BRANCH.has(branchId)) return 1.0;
-
-      return 0.6;
-    }
-
-    // RETAIN NORMAL DAILY MULTIPLIERS OUTSIDE
-    // THE SPECIAL DECEMBER SCHEDULE.
-
-    const todayStr = formatDate(getToday());
-
-    if (dateStr !== todayStr) return 1;
-
-    const dayOfWeek = new Date(dateStr + "T00:00:00").getDay();
-
-    if (dayOfWeek === 1) return 0.7;
-    if (dayOfWeek === 2) return 0.8;
-    if (dayOfWeek === 3) return 0.6;
-    if (dayOfWeek === 4) return 0.8;
-    if (dayOfWeek === 5) return 0.6;
-    if (dayOfWeek === 0) return 0.5;
-
-    return 1.0;
+  function isWholesaleBranchId(branchId) {
+    return WHOLESALE_BRANCH_IDS.has(String(branchId || ""));
   }
 
+  function getTargetMultiplier(dateStr, branchId) {
+    // Double Gifting schedule for 22–24 December 2026.
+    // This dashboard displays today's figures only; no dateSelect control exists.
+    // Double Gifting applies only to wholesale branches and today's records.
+    if (!isWholesaleBranchId(branchId)) return 1;
 
+    const todayStr = formatDate(getToday());
+    if (dateStr !== todayStr) return 1;
+
+    const DOUBLE_GIFTING_SCHEDULE = {
+      "2026-12-22": new Set([
+        "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
+        "orgbranch-685001217d3c6f75c8c1d491"  // Meru
+      ]),
+      "2026-12-23": new Set([
+        "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
+        "orgbranch-68455bea76bd774c32f031cc", // Kitengela
+        "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
+      ])
+    };
+
+    // Thursday 24 December: every other wholesale branch gets Double Gifting.
+    const scheduledBranches = DOUBLE_GIFTING_SCHEDULE[dateStr];
+    if (scheduledBranches && scheduledBranches.has(branchId)) return 1.5;
+
+    if (dateStr === "2026-12-24") {
+      const alreadyScheduled = new Set([
+        "orgbranch-6850015d7d3c6f75c8c1d680", // Tuesday: Kitui Wholesale
+        "orgbranch-685001217d3c6f75c8c1d491", // Tuesday: Meru
+        "orgbranch-684593b176bd774c32f150c6", // Wednesday: Kawangware Wholesale
+        "orgbranch-68455bea76bd774c32f031cc", // Wednesday: Kitengela
+        "orgbranch-685002137d3c6f75c8c1db4f"  // Wednesday: Rongai Wholesale
+      ]);
+
+      if (!alreadyScheduled.has(branchId)) return 1.5;
+    }
+
+    // Retain the existing weekday target-reduction logic outside the
+    // explicitly scheduled Double Gifting dates.
+    const dateObj = new Date(dateStr + "T00:00:00");
+    const dayOfWeek = dateObj.getDay();
+
+    if (dayOfWeek === 1) return 0.7;
+    if (dayOfWeek === 2) {
+      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.6 : 0.8;
+    }
+    if (dayOfWeek === 3) {
+      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.8 : 0.6;
+    }
+    if (dayOfWeek === 4) {
+      if (branchId === "orgbranch-68455bea76bd774c32f031cc" ||
+          branchId === "orgbranch-684593b176bd774c32f150c6" ||
+          branchId === "orgbranch-685002137d3c6f75c8c1db4f") return 0.6;
+      return 0.8;
+    }
+    if (dayOfWeek === 5) {
+      if (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+          branchId === "orgbranch-685002137d3c6f75c8c1db4f" ||
+          branchId === "orgbranch-68455bea76bd774c32f031cc") return 0.8;
+      return 0.6;
+    }
+    if (dayOfWeek === 0) return 0.5;
+    return 1.0;
+  }
   let toastTimer = null;
   function showToast(msg, type) {
     const t = document.getElementById("toast");
@@ -345,7 +367,7 @@
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
         const response = await fetch(url, options);
-        if (response.status === 409 && attempt < maxRetries) {
+        if ((response.status === 409 || response.status === 429) && attempt < maxRetries) {
           const delay = Math.pow(2, attempt) * 1000 + Math.random() * 500;
           showToast(`Rate limited — retrying in ${Math.round(delay / 1000)}s...`, "retry");
           await new Promise(resolve => setTimeout(resolve, delay));
@@ -365,19 +387,35 @@
     }
   }
 
-  /* ── API REQUESTS ──────────────── */
+  /* ── MERGED API REQUESTS ──────────────── */
   async function fetchSalesData(signal) {
     const { startDate, endDate } = getFetchRange();
-    const url = `${window.API_CONFIG.API_URL}sales-person-performance?pageSize=10000&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
-    const json = await fetchWithRetry(url, { signal, headers: { "Content-Type": "application/json" } });
-    return Array.isArray(json) ? json : (json.data || []);
+    const pharmaUrl = `${window.API_CONFIG.API_URL}sales-person-performance?pageSize=10000&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
+    const beiboraUrl = `${window.API_CONFIG.BEIBORA_API_URL}sales-person/performance-reports?pageSize=10000&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
+    const [pharmaRes, beiboraRes] = await Promise.allSettled([
+      fetchWithRetry(pharmaUrl, { signal, headers: { "Content-Type": "application/json" } }),
+      fetchWithRetry(beiboraUrl, { signal, headers: { "Content-Type": "application/json" } })
+    ]);
+    let pharmaData = pharmaRes.status === 'fulfilled' ? pharmaRes.value : [];
+    let beiboraData = beiboraRes.status === 'fulfilled' ? beiboraRes.value : [];
+    if (!Array.isArray(pharmaData)) pharmaData = pharmaData.data || [];
+    if (!Array.isArray(beiboraData)) beiboraData = beiboraData.data || [];
+    return [...pharmaData, ...beiboraData];
   }
 
   async function fetchBranchPerformanceData(signal) {
     const { startDate, endDate } = getFetchRange();
-    const url = `${window.API_CONFIG.API_URL}branch-sales-performance-reports?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&pageSize=10000`;
-    const json = await fetchWithRetry(url, { signal, headers: { "Content-Type": "application/json" } });
-    return Array.isArray(json) ? json : (json.data || []);
+    const pharmaUrl = `${window.API_CONFIG.API_URL}branch-sales-performance-reports?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&pageSize=10000`;
+    const beiboraUrl = `${window.API_CONFIG.BEIBORA_API_URL}branch-performance/reports?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&pageSize=10000`;
+    const [pharmaRes, beiboraRes] = await Promise.allSettled([
+      fetchWithRetry(pharmaUrl, { signal, headers: { "Content-Type": "application/json" } }),
+      fetchWithRetry(beiboraUrl, { signal, headers: { "Content-Type": "application/json" } })
+    ]);
+    let pharmaData = pharmaRes.status === 'fulfilled' ? pharmaRes.value : [];
+    let beiboraData = beiboraRes.status === 'fulfilled' ? beiboraRes.value : [];
+    if (!Array.isArray(pharmaData)) pharmaData = pharmaData.data || [];
+    if (!Array.isArray(beiboraData)) beiboraData = beiboraData.data || [];
+    return [...pharmaData, ...beiboraData];
   }
 
   function aggregateBranches(startDate, endDate) {
@@ -391,6 +429,7 @@
       if (SEMI_WHOLESALE_BRANCH_IDS.has(branchId)) finalTarget = 150000;
       else if (HIGH_VALUE_RETAIL_IDS.has(branchId)) finalTarget = 80000;
       else if (RETAIL_BRANCH_IDS.has(branchId)) finalTarget = 50000;
+      else if (BEIBORA_BRANCH_IDS.has(branchId)) finalTarget = Number(target) || 0;
       else finalTarget = Number(target) * getTargetMultiplier(date, branchId);
       
       d.target += finalTarget;
@@ -467,7 +506,8 @@
   }
 
   function renderBranchView() {
-    if (!branchPerfData.length) return;
+    // The sales-person endpoint is also used as a fallback source.
+    if (!branchPerfData.length && !allRawData.length) return;
     const { startDate, endDate } = getDateRange();
     const aggregated = aggregateBranches(startDate, endDate);
     const byName = new Map(aggregated.map(b => [b.name.toLowerCase().trim(), b]));
@@ -523,26 +563,61 @@
 
   /* ── Text-to-Speech Logic ───────────────────────────────── */
   const phoneticNames = {
-    "Head Office": "Head Office", "Naivasha": "Nai-vasha", "Kitengela": "Kitte-ngela",
-    "Githurai": "Githu-rai", "Kawangware Wholesale": "kahwahng-wah-reh Wholesale",
-    "Karatina": "Kara-tina", "Meru": "Meru", "Busia": "Busia",
-    "Mombasa Wholesale": "Mom-basa Wholesale", "Kisii": "Kisii", "Philton": "Phil-ton",
-    "Kitui Wholesale": "Kitui Wholesale", "Philmed Malindi": "Ma-lindi",
-    "Kericho": "Keri-choh", "Nakuru": "Naku-ruh", "Kisumu": "Kisuh-moo",
-    "Philmed Eldoret": "El-doh-ret", "Philmed Thika": "Thi-ka",
-    "Voi Branch": "Voi Branch", "Kendia": "Kendia", "Kakamega": "Kakamega",
-    "Bungoma": "Boon-go-ma", "Makindu": "Ma-kin-du", "Rongai Wholesale": "Rong-ai Wholesale",
-    "Embu": "Embu", "Arms Narok Wholesale": "Arms Narok Wholesale", "Ol Kalou": "Ol Kalou",
-    "Wote": "Wo-tee", "Migori": "Migori", "Nanyuki": "Nanyuki",
-    "Umoja": "Umo-ja", "Mwiki": "M-wik-ee", "Silvergates Rongai": "Silvergates Rong-ai",
-    "Nanyuki Chemist": "Nan-yoo-kee Chemist", "Silvergate Jacaranda": "Silvergate Jaca-randa",
-    "Kawangware Retail": "Ka-wang-ware Retail", "Silvergates Imara": "Silvergates Imara",
-    "Arms Agrovet": "Arms Ag-ro-vet", "Mihang'o": "Mi-hang-o", "Arms Ol Kalou": "Arms Ol Kal-au",
-    "Arms Narok Retail": "Arms Narok Retail", "Pharmaweb Wote": "Pharmaweb Wo-te",
-    "Pharmaweb Migori": "Pharmaweb Mig-or-ee", "Mombasa Retail": "Mom-basa Retail",
-    "Kitui Retail": "Kit-oo-ee Retail", "Silvergates Health Solutions": "Silvergates Health Solutions",
-    "Nolimit Healthcare": "Nolimit Healthcare", "Rongai Retail": "Rong-ai Retail",
-    "Kawangware Retail 2": "Ka-wang-ware Retail Two", "Chavakali": "chah-vah-KAH-lee ","Keroka": "keh-ROH-kah","Lodwar": "loh-dwawr"
+    "Head Office": "Head Office",
+    "Naivasha": "Nai-vasha",
+    "Kitengela": "Kitengela",
+    "Githurai": "Githu-rai",
+    "Kawangware Wholesale": "kahwahngGWAHreh Wholesale",
+    "Karatina": "Kara-tina",
+    "Meru": "Meh-ru",
+    "Busia": "Busia",
+    "Mombasa Wholesale": "Mom-basa Wholesale",
+    "Kisii": "Ki-see",
+    "Philton": "Phil-ton",
+    "Kitui Wholesale": "Kitui Wholesale",
+    "Philmed Malindi": "mahLIN-dee",
+    "Kericho": "Keri-choh",
+    "Nakuru": "Naku-ruh",
+    "Kisumu": "Kisumu",
+    "Philmed Eldoret": "El-DOR-et",
+    "Philmed Thika": "THEE-kah",
+    "Voi Branch": "Voi Branch",
+    "Kendia": "Kendia",
+    "Kakamega": "kahkah-MAY-gah",
+    "Bungoma": "Bungoma",
+    "Makindu": "Makindu",
+    "Rongai Wholesale": "Rongai Wholesale",
+    "Embu": "Embu",
+    "Arms Narok Wholesale": "Arms Nah-rok Wholesale",
+    "Ol Kalou": "ol KAH-loh",
+    "Wote": "Wote",
+    "Migori": "mihGaw-ree",
+    "Nanyuki": "Nah-nyookee",
+    "Umoja": "Umo-ja",
+    "Mwiki": "M-wik-ee",
+    "Silvergates Rongai": "Silvergates Rong-ai",
+    "Nanyuki Chemist": "Nan-yoo-kee Chemist",
+    "Silvergate Jacaranda": "Silvergate Jaca-randa",
+    "Kawangware Retail": "Ka-wang-ware Retail",
+    "Silvergates Imara": "Silvergates Imara",
+    "Arms Agrovet": "Arms Ag-ro-vet",
+    "Mihang'o": "Mi-hang-o",
+    "Arms Ol Kalou": "Arms Ol Kal-au",
+    "Arms Narok Retail": "Arms Narok Retail",
+    "Pharmaweb Wote": "Pharmaweb Wo-te",
+    "Pharmaweb Migori": "Pharmaweb Mig-or-ee",
+    "Mombasa Retail": "Mom-basa Retail",
+    "Kitui Retail": "Kit-oo-ee Retail",
+    "Silvergates Health Solutions": "Silvergates Health Solutions",
+    "Nolimit Healthcare": "Nolimit Healthcare",
+    "Rongai Retail": "Rong-ai Retail",
+    "Kawangware Retail 2": "Ka-wang-ware Retail Two",
+    "Bei Bora Head Office": "Bay Bora Head Office", 
+    "Bei Bora Githurai": "Bay Bora Githu-rai",
+    "Bei Bora Kitengela": "Bay Bora Kitengela", 
+    "Bei Bora Thika": "Bay Bora THEE-ka",
+    "Bei Bora Rongai": "Bay Bora Rongai",
+    "Bei Bora Shoppers": "Bay Bora Shoppers"
   };
 
   function formatPctForSpeech(pct) {
@@ -593,7 +668,10 @@
         const now = ctx.currentTime;
         playBellStrike(now, 329.63, 0.55);
         playBellStrike(now + 0.45, 329.63, 0.45);
-        setTimeout(resolve, 1900);
+        setTimeout(() => {
+          if (ctx.state !== "closed") ctx.close().catch(() => {});
+          resolve();
+        }, 1900);
       } catch (e) { resolve(); }
     });
   }
@@ -667,7 +745,7 @@
     if (!withData.length) return;
 
     const customAnnouncementOrder = [
-      "Nakuru", "Embu", "Mombasa Wholesale", "Philmed Eldoret","Lodwar",
+     "Nakuru", "Embu", "Mombasa Wholesale", "Philmed Eldoret","Lodwar",
       "Philmed Malindi", "Kisii","Migori","Keroka","Kericho", "Karatina",
       "Nanyuki", "Meru", "Ol Kalou", "Arms Narok Wholesale",
       "Kakamega","Chavakali", "Philton"
@@ -731,7 +809,7 @@
         
         const lastSpokenEl = document.getElementById("lastSpoken");
         if (lastSpokenEl) {
-          lastSpokenEl.textContent = "Last TTS: " + timeStr + (isToday ? " (Today)" : "");
+          lastSpokenEl.textContent = "Last Announcement: " + timeStr + (isToday ? " (Today)" : "");
         }
         
         // Save to localStorage so it survives page reloads
@@ -753,7 +831,7 @@
       const isToday = dateObj.toDateString() === today.toDateString();
       const lastSpokenEl = document.getElementById("lastSpoken");
       if (lastSpokenEl) {
-        lastSpokenEl.textContent = "Last TTS: " + dateObj.toLocaleTimeString() + (isToday ? " (Today)" : " (" + dateObj.toLocaleDateString() + ")");
+        lastSpokenEl.textContent = "Last Announcement: " + dateObj.toLocaleTimeString() + (isToday ? " (Today)" : " (" + dateObj.toLocaleDateString() + ")");
       }
     }
   } catch(e) {}
