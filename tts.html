@@ -276,46 +276,76 @@
     "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
   ]);
 
+  function isWholesaleBranchId(branchId) {
+    return WHOLESALE_BRANCH_IDS.has(String(branchId || ""));
+  }
+
   function getTargetMultiplier(dateStr, branchId) {
+    // Double Gifting schedule for 22–24 December 2026.
+    // This dashboard displays today's figures only; no dateSelect control exists.
+    // Double Gifting applies only to wholesale branches and today's records.
+    if (!isWholesaleBranchId(branchId)) return 1;
 
-  // Tuesday 22 December 2026
-  if (dateStr === "2026-12-22") {
-    if (DOUBLE_GIFTING_TODAY.has(branchId)) return 1.5;
-    if (TUESDAY_60_PERCENT_BRANCHES.has(branchId)) return 0.6;
-    return 0.8;
+    const todayStr = formatDate(getToday());
+    if (dateStr !== todayStr) return 1;
+
+    const DOUBLE_GIFTING_SCHEDULE = {
+      "2026-12-22": new Set([
+        "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
+        "orgbranch-685001217d3c6f75c8c1d491"  // Meru
+      ]),
+      "2026-12-23": new Set([
+        "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
+        "orgbranch-68455bea76bd774c32f031cc", // Kitengela
+        "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
+      ])
+    };
+
+    // Thursday 24 December: every other wholesale branch gets Double Gifting.
+    const scheduledBranches = DOUBLE_GIFTING_SCHEDULE[dateStr];
+    if (scheduledBranches && scheduledBranches.has(branchId)) return 1.5;
+
+    if (dateStr === "2026-12-24") {
+      const alreadyScheduled = new Set([
+        "orgbranch-6850015d7d3c6f75c8c1d680", // Tuesday: Kitui Wholesale
+        "orgbranch-685001217d3c6f75c8c1d491", // Tuesday: Meru
+        "orgbranch-684593b176bd774c32f150c6", // Wednesday: Kawangware Wholesale
+        "orgbranch-68455bea76bd774c32f031cc", // Wednesday: Kitengela
+        "orgbranch-685002137d3c6f75c8c1db4f"  // Wednesday: Rongai Wholesale
+      ]);
+
+      if (!alreadyScheduled.has(branchId)) return 1.5;
+    }
+
+    // Retain the existing weekday target-reduction logic outside the
+    // explicitly scheduled Double Gifting dates.
+    const dateObj = new Date(dateStr + "T00:00:00");
+    const dayOfWeek = dateObj.getDay();
+
+    if (dayOfWeek === 1) return 0.7;
+    if (dayOfWeek === 2) {
+      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.6 : 0.8;
+    }
+    if (dayOfWeek === 3) {
+      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.8 : 0.6;
+    }
+    if (dayOfWeek === 4) {
+      if (branchId === "orgbranch-68455bea76bd774c32f031cc" ||
+          branchId === "orgbranch-684593b176bd774c32f150c6" ||
+          branchId === "orgbranch-685002137d3c6f75c8c1db4f") return 0.6;
+      return 0.8;
+    }
+    if (dayOfWeek === 5) {
+      if (branchId === "orgbranch-684593b176bd774c32f150c6" ||
+          branchId === "orgbranch-685002137d3c6f75c8c1db4f" ||
+          branchId === "orgbranch-68455bea76bd774c32f031cc") return 0.8;
+      return 0.6;
+    }
+    if (dayOfWeek === 0) return 0.5;
+    return 1.0;
   }
-
-  // Wednesday 23 December 2026
-  if (dateStr === "2026-12-23") {
-    if (DOUBLE_GIFTING_WEDNESDAY.has(branchId)) return 1.5;
-    return 0.6;
-  }
-
-  // Thursday 24 December 2026
-  // Kitui, Rongai, Kawangware, Meru and Kitengela:
-  // 60% special target.
-  // All other branches:
-  // 150% Double Gifting target.
-  if (dateStr === "2026-12-24") {
-    if (ANY_DOUBLE_GIFTING_BRANCH.has(branchId)) return 0.6;
-    return 1.5;
-  }
-
-  // Normal daily target multipliers outside the special dates
-  const todayStr = formatDate(getToday());
-  if (dateStr !== todayStr) return 1;
-
-  const dayOfWeek = new Date(dateStr + "T00:00:00").getDay();
-
-  if (dayOfWeek === 1) return 0.7;
-  if (dayOfWeek === 2) return 0.8;
-  if (dayOfWeek === 3) return 0.6;
-  if (dayOfWeek === 4) return 0.8;
-  if (dayOfWeek === 5) return 0.6;
-  if (dayOfWeek === 0) return 0.5;
-
-  return 1.0;
-}
   let toastTimer = null;
   function showToast(msg, type) {
     const t = document.getElementById("toast");
@@ -337,7 +367,7 @@
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
         const response = await fetch(url, options);
-        if (response.status === 409 && attempt < maxRetries) {
+        if ((response.status === 409 || response.status === 429) && attempt < maxRetries) {
           const delay = Math.pow(2, attempt) * 1000 + Math.random() * 500;
           showToast(`Rate limited — retrying in ${Math.round(delay / 1000)}s...`, "retry");
           await new Promise(resolve => setTimeout(resolve, delay));
@@ -476,7 +506,8 @@
   }
 
   function renderBranchView() {
-    if (!branchPerfData.length) return;
+    // The sales-person endpoint is also used as a fallback source.
+    if (!branchPerfData.length && !allRawData.length) return;
     const { startDate, endDate } = getDateRange();
     const aggregated = aggregateBranches(startDate, endDate);
     const byName = new Map(aggregated.map(b => [b.name.toLowerCase().trim(), b]));
@@ -637,7 +668,10 @@
         const now = ctx.currentTime;
         playBellStrike(now, 329.63, 0.55);
         playBellStrike(now + 0.45, 329.63, 0.45);
-        setTimeout(resolve, 1900);
+        setTimeout(() => {
+          if (ctx.state !== "closed") ctx.close().catch(() => {});
+          resolve();
+        }, 1900);
       } catch (e) { resolve(); }
     });
   }
