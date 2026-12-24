@@ -277,47 +277,45 @@
   ]);
 
   function getTargetMultiplier(dateStr, branchId) {
-    // Tuesday 22 December 2026:
-    // Kitui and Meru have Double Gifting (150%).
-    // Kawangware Wholesale and Rongai Wholesale have a 60% special target.
-    // All remaining branches have an 80% special target.
-    if (dateStr === "2026-12-22") {
-      if (DOUBLE_GIFTING_TODAY.has(branchId)) return 1.5;
-      if (TUESDAY_60_PERCENT_BRANCHES.has(branchId)) return 0.6;
-      return 0.8;
-    }
 
-    // Wednesday 23 December 2026:
-    // Kawangware Wholesale, Kitengela and Rongai Wholesale have Double Gifting (150%).
-    // All other branches have a 60% special target.
-    if (dateStr === "2026-12-23") {
-      if (DOUBLE_GIFTING_WEDNESDAY.has(branchId)) return 1.5;
-      return 0.6;
-    }
-
-    // Thursday 24 December 2026:
-    // Branches allocated Double Gifting on Tuesday or Wednesday use the normal target.
-    // All other branches have a 60% special target.
-    if (dateStr === "2026-12-24") {
-      if (ANY_DOUBLE_GIFTING_BRANCH.has(branchId)) return 1.0;
-      return 0.6;
-    }
-
-    // Keep the normal daily target multipliers outside the special schedule dates.
-    const todayStr = formatDate(getToday());
-    if (dateStr !== todayStr) return 1;
-
-    const dayOfWeek = new Date(dateStr + "T00:00:00").getDay();
-
-    if (dayOfWeek === 1) return 0.7;
-    if (dayOfWeek === 2) return 0.8;
-    if (dayOfWeek === 3) return 0.6;
-    if (dayOfWeek === 4) return 0.8;
-    if (dayOfWeek === 5) return 0.6;
-    if (dayOfWeek === 0) return 0.5;
-    return 1.0;
+  // Tuesday 22 December 2026
+  if (dateStr === "2026-12-22") {
+    if (DOUBLE_GIFTING_TODAY.has(branchId)) return 1.5;
+    if (TUESDAY_60_PERCENT_BRANCHES.has(branchId)) return 0.6;
+    return 0.8;
   }
 
+  // Wednesday 23 December 2026
+  if (dateStr === "2026-12-23") {
+    if (DOUBLE_GIFTING_WEDNESDAY.has(branchId)) return 1.5;
+    return 0.6;
+  }
+
+  // Thursday 24 December 2026
+  // Kitui, Rongai, Kawangware, Meru and Kitengela:
+  // 60% special target.
+  // All other branches:
+  // 150% Double Gifting target.
+  if (dateStr === "2026-12-24") {
+    if (ANY_DOUBLE_GIFTING_BRANCH.has(branchId)) return 0.6;
+    return 1.5;
+  }
+
+  // Normal daily target multipliers outside the special dates
+  const todayStr = formatDate(getToday());
+  if (dateStr !== todayStr) return 1;
+
+  const dayOfWeek = new Date(dateStr + "T00:00:00").getDay();
+
+  if (dayOfWeek === 1) return 0.7;
+  if (dayOfWeek === 2) return 0.8;
+  if (dayOfWeek === 3) return 0.6;
+  if (dayOfWeek === 4) return 0.8;
+  if (dayOfWeek === 5) return 0.6;
+  if (dayOfWeek === 0) return 0.5;
+
+  return 1.0;
+}
   let toastTimer = null;
   function showToast(msg, type) {
     const t = document.getElementById("toast");
