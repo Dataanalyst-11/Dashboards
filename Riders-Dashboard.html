@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rider Dispatch Performance | PHILMED</title>
+<style>
+:root{--bg:#101d33;--panel:#172945;--panel2:#1d3454;--ink:#f7f9fd;--muted:#b3c1d4;--line:#304765;--navy:#10213b;--gold:#d2ad58;--gold2:#f0d58c;--green:#55d6a0;--amber:#f0c66e;--red:#ff8b91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#29466e 0%,#172b49 38%,var(--bg) 78%);color:var(--ink);font:14px/1.5 "Inter","Segoe UI",Arial,sans-serif}
+header{background:rgba(15,34,61,.97);color:#fff;padding:22px clamp(16px,4vw,48px);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:2px solid var(--gold);box-shadow:0 10px 30px #07132666}
+h1{font-size:22px;margin:0;font-weight:750;letter-spacing:.01em}.sub{color:#aab4c2;font-size:12px;margin-top:4px}
+.filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.filter label{font-size:11px;color:var(--gold2);font-weight:800;letter-spacing:.08em}
+select,input{padding:10px 12px;border:1px solid #466080;border-radius:8px;background:#203957;color:#f7f9fd;font-size:14px;outline:none}
+select:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c9a64b22}
+select{min-width:180px}.filter input{min-width:150px}
+.nav-link{display:inline-flex;align-items:center;padding:10px 14px;border:1px solid #806a36;border-radius:8px;color:var(--gold2);text-decoration:none;font-weight:750;background:#c9a64b12}.nav-link:hover{background:#c9a64b24}
+main{padding:24px clamp(12px,3vw,36px) 40px;max-width:1600px;margin:auto}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.count{font-weight:750;color:var(--gold2)}.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+input{min-width:220px}button{padding:10px 14px;border:1px solid #527092;border-radius:8px;background:#244365;color:#f7f9fd;font-weight:750;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--gold);color:var(--gold2);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:wait;transform:none}
+.table-shell{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:68vh;box-shadow:0 14px 35px #0004}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:950px}
+thead th{position:sticky;top:0;z-index:2;background:#274568;color:var(--gold2);text-transform:uppercase;letter-spacing:.055em;font-size:10px;text-align:left;padding:15px 14px;white-space:nowrap;border-bottom:1px solid #806a36;cursor:pointer;user-select:none}
+thead th:hover{background:#34577f;color:#fff}
+tbody td{padding:13px 14px;border-top:1px solid var(--line);white-space:nowrap;color:#e7ebf0}
+tbody tr.rider{cursor:pointer}tbody tr.rider:hover{background:#ffffff08}tbody tr.expanded{background:#c9a64b12}
+.num{text-align:center}.right{text-align:right}.rider-name{font-weight:750;color:#fff}.vehicle{font-size:11px;color:var(--muted);margin-top:2px}
+.deviation.pos{color:var(--green);font-weight:750}.deviation.neg{color:var(--red);font-weight:750}.deviation.zero{color:var(--muted);font-weight:750}
+.perf{font-weight:800}.status{display:inline-block;border-radius:30px;padding:5px 10px;font-size:10px;font-weight:850;letter-spacing:.035em}
+.status.on{background:#164b3c;color:#8af0c1}.status.avg{background:#59471f;color:#ffe09a}.status.off{background:#542b36;color:#ffb0b4}
+.detail-row td{padding:0;background:#142640}.detail{padding:16px 20px 20px 42px}.detail-head{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:10px}
+.trip-table,.trip-detail-table{min-width:500px;width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#1b304c}
+.trip-table th,.trip-detail-table th{position:static;background:#274568;color:var(--gold2);padding:10px;text-align:left;font-size:10px}
+.trip-table td,.trip-detail-table td{padding:10px;border-top:1px solid var(--line);font-size:12px}.trip-detail-table{min-width:620px}.trip-detail-table td{white-space:normal}.trip-detail-table tbody tr:hover{background:#ffffff08}
+.trip-row{cursor:pointer}.trip-row:hover{background:#ffffff0a}.trip-row.selected{background:#c9a64b12}
+.trip-extra td{background:#1a2e49;padding:10px 14px 12px 48px;white-space:normal}.trip-extra-grid{display:flex;gap:26px;flex-wrap:wrap;font-size:12px}.trip-extra-grid b{color:#d8c17f;margin-right:5px}
+.empty{text-align:center;color:var(--muted);padding:42px 15px}
+.message{margin:0 0 14px;padding:11px 14px;border-radius:8px;background:#403319;color:#f0ce7a;display:none;white-space:pre-wrap;border:1px solid #806a36}
+.error{background:#401e24;color:#ffaaaa;border-color:#78343d}.meta{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:#9aacc3;font-size:11px;padding:18px;border-top:1px solid #304765}
+@media(max-width:650px){header{align-items:flex-start}.filter{width:100%;align-items:flex-start}.filter select,.filter input{width:100%}.filter label{align-self:center}.tools{width:100%}.tools input{width:100%}.detail{padding:12px}.table-shell{max-height:70vh}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Rider Dispatch Performance</h1><div class="sub">Dispatch performance by rider and branch</div></div>
+  <div class="filter">
+    <div class="date-filter"><label for="reportDate">DATE</label><input id="reportDate" type="date"></div>
+    <label for="branchFilter">BRANCH</label><select id="branchFilter"><option value="">All Branches</option></select>
+    <a class="nav-link" href="scheduled-trips.html">Scheduled Trips Management ↗</a>
+  </div>
+</header>
+<main>
+  <div id="message" class="message"></div>
+  <div class="toolbar">
+    <div class="count" id="rowCount">Loading riders…</div>
+    <div class="tools"><input id="search" type="search" placeholder="Search rider or vehicle"><button id="refresh" type="button">Refresh</button><button id="export" type="button">Export CSV</button></div>
+  </div>
+  <div class="table-shell">
+    <table>
+      <thead><tr>
+        <th data-sort="name">Rider Name ↕</th><th data-sort="vehicle">Vehicle No ↕</th><th class="num" data-sort="scheduled">Scheduled Trips-Target ↕</th>
+        <th class="num" data-sort="actual">Actual Trips ↕</th><th class="num" data-sort="deviation">Deviation ↕</th><th class="num" data-sort="performance">% Performance ↕</th><th data-sort="status">Status ↕</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="7" class="empty">Loading dispatched orders…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="meta" style="margin-top:12px">Actual trips are calculated from dispatched records in the live order list. Click a rider to see that rider’s dispatched order records, dispatch times, invoice numbers and customers. Times are shown in East Africa Time (EAT).</div>
+</main>
+<footer>PHILMED · Rider Dispatch Performance · MIS.DPT · <span id="updated">Not yet refreshed</span></footer>
+<script>
+  window.API_CONFIG = {
+    API_URL: "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/"
+  };
+</script>
+<script>
+"use strict";
+
+const AUTO_REFRESH_MS = 600000;
+const DATA_LOOKBACK_DAYS = 365;
+const ON_TRACK_MIN = 90;
+const AVERAGE_MIN = 60;
+let currentAbortCtrl = null;
+
+const STORAGE_KEY = "riderDispatchScheduledTargets.v2";
+const state = {
+  orders: [], targets: loadTargets(), rows: [],
+  expanded: null, expandedTrip: null, lastUpdated: null, sortKey:"name", sortDir:1
+};
+const $ = id => document.getElementById(id);
+const text = v => v == null ? "" : String(v).trim();
+const norm = v => text(v).toLocaleLowerCase().replace(/\s+/g," ");
+const key = v => norm(v).replace(/[^a-z0-9]/g,"");
+const first = (obj,names) => {
+  for (const name of names) if (obj && obj[name] !== undefined && obj[name] !== null && obj[name] !== "") return obj[name];
+  return "";
+};
+const number = v => { const n = Number(String(v ?? 0).replace(/,/g,"")); return Number.isFinite(n) ? n : 0; };
+const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function todayEAT(){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}
+function unwrap(payload){
+  if(Array.isArray(payload)) return payload;
+  if(!payload || typeof payload!=="object") return [];
+  for(const k of ["data","results","items","records","rows","drivers","riders","reports","dispatchReports","list","orders"]){
+    if(Array.isArray(payload[k])) return payload[k];
+    if(payload[k] && typeof payload[k]==="object"){
+      for(const nested of ["data","items","records","rows","results","list"]){ if(Array.isArray(payload[k][nested])) return payload[k][nested]; }
+    }
+  }
+  return [];
+}
+function formatFetchDate(date){
+  const yyyy=date.getUTCFullYear();
+  const mm=String(date.getUTCMonth()+1).padStart(2,"0");
+  const dd=String(date.getUTCDate()).padStart(2,"0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+function getFetchRange(){
+  const endDate=todayEAT();
+  const end=new Date(`${endDate}T00:00:00Z`);
+  const start=new Date(end);
+  start.setUTCDate(start.getUTCDate()-DATA_LOOKBACK_DAYS+1);
+  return {startDate:formatFetchDate(start),endDate};
+}
+async function fetchWithRetry(url,options={},maxRetries=3){
+  for(let attempt=0;attempt<=maxRetries;attempt++){
+    try{
+      const response=await fetch(url,options);
+      if(response.status===409 && attempt<maxRetries){
+        const delay=Math.pow(2,attempt)*1000+Math.random()*500;
+        showMessage(`Rate limited — retrying in ${Math.round(delay/1000)}s...`);
+        await new Promise(resolve=>setTimeout(resolve,delay));
+        continue;
+      }
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      return await response.json();
+    }catch(err){
+      if(err.name==="AbortError")throw err;
+      if(attempt<maxRetries){
+        const delay=Math.pow(2,attempt)*700+Math.random()*300;
+        await new Promise(resolve=>setTimeout(resolve,delay));
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+async function fetchRiderData(signal){
+  const {startDate,endDate}=getFetchRange();
+  const baseUrl=window.API_CONFIG.API_URL.endsWith("/")?window.API_CONFIG.API_URL:`${window.API_CONFIG.API_URL}/`;
+  const url=`${baseUrl}list?pageSize=10000&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
+  const json=await fetchWithRetry(url,{signal,headers:{"Content-Type":"application/json"}});
+  return unwrap(json);
+}
+function riderName(r){return text(first(r,["driverName","riderName","driver","rider","fullName","name","employeeName","staffName"]));}
+function branchName(r){return text(first(r,["orgBranchName","branchName","branch","branch_name","organizationBranchName"]));}
+function vehicleNo(r){return text(first(r,["vehicleRegistrationNumber","vehicleReg","vehicleNumber","vehicleNo","registrationNumber","numberPlate","vehicle"]));}
+function dispatchTime(r){return first(r,["dispatchedAt","dispatchTime","dispatchedTime","dispatchDateTime","dispatched_at"]);}
+function dateKey(value){
+  if(!value) return "";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime())) return "";
+  // Calendar-day boundary is midnight-to-midnight in East Africa Time,
+  // not midnight UTC and not the computer's local timezone.
+  const parts=new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"
+  }).formatToParts(d);
+  const part=name=>parts.find(p=>p.type===name)?.value||"";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+function eatMinuteKey(value){
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime())) return text(value);
+  const parts=new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit",
+    hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).formatToParts(d);
+  const part=name=>parts.find(p=>p.type===name)?.value||"";
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
+}
+function dateTime(value){
+  if(!value) return "—";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime())) return text(value);
+  return new Intl.DateTimeFormat("en-KE",{timeZone:"Africa/Nairobi",dateStyle:"medium",timeStyle:"short"}).format(d);
+}
+
+function loadTargets(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+    return Array.isArray(parsed)?parsed.filter(t=>t && t.id && t.date && t.branch && t.riderName && Number.isInteger(t.scheduledTrips)):[];
+  }catch(_){return [];}
+}
+function selectedDate(){return $("reportDate").value||todayEAT();}
+function selectedTargets(){return state.targets.filter(t=>t.date===selectedDate());}
+function showMessage(message,isError=false){const el=$("message");el.textContent=message;el.className="message"+(isError?" error":"");el.style.display=message?"block":"none";}
+function buildRows(){
+  const date=selectedDate(), rows=new Map();
+  function ensure(name,branch){
+    const n=text(name), b=text(branch); if(!n)return null;
+    const id=key(n)+"|"+norm(b);
+    if(!rows.has(id)) rows.set(id,{id,name:n,branch:b,vehicles:new Set(),actual:0,orders:[],scheduled:null});
+    return rows.get(id);
+  }
+  // Build a vehicle lookup from ALL non-deleted order records. Some records
+  // omit vehicleRegistrationNumber even when another record for that rider has it.
+  const vehiclesByRider=new Map();
+  for(const order of state.orders){
+    if(order.isDeleted===true) continue;
+    const rider=riderName(order), vehicle=vehicleNo(order);
+    if(!rider||!vehicle) continue;
+    const riderKey=norm(rider);
+    if(!vehiclesByRider.has(riderKey)) vehiclesByRider.set(riderKey,new Set());
+    vehiclesByRider.get(riderKey).add(vehicle);
+  }
+
+  // /pharma/list supplies rider, vehicle, branch, dispatch and invoice/customer detail.
+  // The selected date is evaluated in EAT, midnight through 23:59:59.999 EAT.
+  for(const order of state.orders){
+    if(order.isDeleted===true) continue;
+    const rider=riderName(order), branch=branchName(order), dispatched=dispatchTime(order);
+    const row=ensure(rider,branch); if(!row)continue;
+    const vehicle=vehicleNo(order); if(vehicle)row.vehicles.add(vehicle);
+    if(dispatched && dateKey(dispatched)===date){
+      row.orders.push({source:order,dispatchedAt:dispatched,orderNumber:text(first(order,["orderNumber","orderNo","id"]))});
+    }
+  }
+
+  // If a row has no vehicle but that rider has exactly one known registration
+  // across the order list, use it. Never guess when multiple vehicles exist.
+  for(const row of rows.values()){
+    if(row.vehicles.size===0){
+      const known=vehiclesByRider.get(norm(row.name));
+      if(known && known.size===1) row.vehicles.add([...known][0]);
+    }
+  }
+  // The /pharma/list endpoint is the sole live data source.
+  // Count actual trips from its dispatched order records, grouped by rider,
+  // branch and EAT dispatch minute (the list has no separate trip ID).
+  for(const row of rows.values()){
+    const tripKeys=new Set(row.orders.map(item=>eatMinuteKey(item.dispatchedAt)));
+    row.actual=tripKeys.size;
+  }
+  // Scheduled targets are also the source of rows for riders with zero dispatched orders.
+  for(const target of selectedTargets()){
+    const row=ensure(target.riderName,target.branch);
+    if(row)row.scheduled=target.scheduledTrips;
+  }
+  return [...rows.values()].map(row=>{
+    if(row.scheduled===null){
+      const target=state.targets.find(t=>t.date===date && norm(t.branch)===norm(row.branch) && norm(t.riderName)===norm(row.name));
+      if(target)row.scheduled=target.scheduledTrips;
+    }
+    const deviation=row.scheduled===null?null:row.actual-row.scheduled;
+    const performance=row.scheduled!==null && row.scheduled>0?row.actual/row.scheduled*100:(row.scheduled===0?(row.actual===0?100:(null)):null);
+    let status="Not scheduled",statusClass="avg";
+    if(row.scheduled!==null){
+      if(row.scheduled===0){status=row.actual===0?"On Track":"Review target";statusClass=row.actual===0?"on":"avg";}
+      else if(performance>=ON_TRACK_MIN){status="On Track";statusClass="on";}
+      else if(performance>=AVERAGE_MIN){status="Average";statusClass="avg";}
+      else{status="Off Track";statusClass="off";}
+    }
+    return {...row,vehicles:[...row.vehicles],deviation,performance,status,statusClass};
+  });
+}
+function populateFilters(){
+  // The performance page no longer contains the old schedule-entry datalists.
+  // Only update controls that actually exist on this page.
+  const branchSelect=$("branchFilter");
+  if(!branchSelect) return;
+  const old=branchSelect.value;
+  const branches=new Set();
+  state.orders.forEach(r=>{const b=branchName(r);if(b)branches.add(b);});
+  state.targets.forEach(t=>{if(t.branch)branches.add(t.branch);});
+  const sorted=[...branches].sort((a,b)=>a.localeCompare(b));
+  branchSelect.innerHTML='<option value="">All Branches</option>'+sorted.map(b=>`<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+  branchSelect.value=sorted.some(b=>b===old)?old:"";
+}
+function visibleRows(){
+  const branch=$("branchFilter").value,q=$("search").value.trim().toLowerCase();
+  return state.rows.filter(r=>(!branch||r.branch===branch)&&(!q||r.name.toLowerCase().includes(q)||r.vehicles.some(v=>v.toLowerCase().includes(q)))).sort((a,b)=>{
+    const x=a[state.sortKey],y=b[state.sortKey];let c;
+    if(typeof x==="number"||typeof y==="number") c=(x??-Infinity)-(y??-Infinity);
+    else c=String(x??"").localeCompare(String(y??""),undefined,{numeric:true,sensitivity:"base"});
+    return c*state.sortDir;
+  });
+}
+function renderOrders(row){
+  // /pharma/list contains order records, not a dedicated trip ID. Dispatch
+  // timestamps can differ by seconds for orders belonging to the same dispatch.
+  // Group by EAT minute to avoid treating every second-level timestamp as a trip.
+  const sorted=[...row.orders].sort((a,b)=>new Date(a.dispatchedAt)-new Date(b.dispatchedAt));
+  const groups=new Map();
+  for(const item of sorted){
+    const groupKey=eatMinuteKey(item.dispatchedAt);
+    if(!groups.has(groupKey))groups.set(groupKey,{dispatchedAt:item.dispatchedAt,orders:[]});
+    groups.get(groupKey).orders.push(item);
+  }
+  // Earliest dispatch first, so Trip 1 is the earliest trip.
+  const trips=[...groups.values()].sort((a,b)=>new Date(a.dispatchedAt)-new Date(b.dispatchedAt));
+  const html=trips.map((trip,i)=>{
+    const tripId=row.id+"|trip|"+i,open=state.expandedTrip===tripId;
+    const details=trip.orders.map(item=>{
+      const o=item.source;
+      const invoice=first(o,["invoiceNumber","invoiceNo","invoice_number","invoice","invoiceReference"]);
+      const customer=first(o,["customerName","customer","clientName","recipientName","customer_name"]);
+      const route=first(o,["routeName","route","route_name"]);
+      const status=first(o,["orderTrackingStatus","status","dispatchStatus","deliveryStatus"]);
+      return `<tr><td>${escapeHtml(invoice||"—")}</td><td>${escapeHtml(customer||"—")}</td><td>${escapeHtml(route||"—")}</td><td>${escapeHtml(status||"—")}</td></tr>`;
+    }).join("");
+    return `<tr class="trip-row ${open?"selected":""}" data-trip="${escapeHtml(tripId)}"><td>${i+1}</td><td><strong>TRIP ${i+1}</strong></td><td>${escapeHtml(dateTime(trip.dispatchedAt))}</td></tr>`+
+      (open?`<tr class="trip-extra"><td colspan="3"><table class="trip-detail-table"><thead><tr><th>Invoice No</th><th>Customer Name</th><th>Route</th><th>Status</th></tr></thead><tbody>${details}</tbody></table></td></tr>`:"");
+  }).join("");
+  return `<tr class="detail-row"><td colspan="7"><div class="detail"><div class="detail-head">${row.actual} actual trip(s) identified from the order list · ${trips.length} dispatch-time group(s). Select a trip to view its orders.</div>${trips.length?`<table class="trip-table"><thead><tr><th>#</th><th>Number of Trips</th><th>Dispatched At (EAT)</th></tr></thead><tbody>${html}</tbody></table>`:'<div class="empty">No dispatched trip records found for this rider on this date.</div>'}</div></td></tr>`;
+}
+function render(){
+  const rows=visibleRows();state.rowsVisible=rows;
+  $("rowCount").textContent=`${rows.length} rider${rows.length===1?"":"s"} · ${selectedDate()}`;
+  if(!rows.length){$("rows").innerHTML='<tr><td colspan="7" class="empty">No riders or scheduled targets found for this date and branch.</td></tr>';return;}
+  let html="";
+  for(const r of rows){
+    const open=state.expanded===r.id,perf=r.performance===null?"—":`${r.performance.toFixed(1)}%`;
+    const devClass=r.deviation===null?"zero":r.deviation>0?"pos":r.deviation<0?"neg":"zero";
+    html+=`<tr class="rider ${open?"expanded":""}" data-rider="${escapeHtml(r.id)}"><td><div class="rider-name">${escapeHtml(r.name)}</div><div class="vehicle">${escapeHtml(r.branch||"Branch not supplied")}</div></td><td>${escapeHtml(r.vehicles.join(", ")||"—")}</td><td class="num">${r.scheduled===null?"—":r.scheduled}</td><td class="num">${r.actual.toLocaleString()}</td><td class="num deviation ${devClass}">${r.deviation===null?"—":(r.deviation>0?"+":"")+r.deviation.toLocaleString()}</td><td class="num perf">${perf}</td><td><span class="status ${r.statusClass}">${escapeHtml(r.status)}</span></td></tr>`;
+    if(open)html+=renderOrders(r);
+  }
+  $("rows").innerHTML=html;
+}
+function refreshView(){populateFilters();state.rows=buildRows();render();}
+
+async function loadData(){
+  if(currentAbortCtrl) currentAbortCtrl.abort();
+  currentAbortCtrl=new AbortController();
+  const controller=currentAbortCtrl;
+  const refreshButton=$("refresh");
+  if(refreshButton){refreshButton.disabled=true;refreshButton.textContent="Loading…";}
+  showMessage("");
+  try{
+    state.orders=await fetchRiderData(controller.signal);
+    state.lastUpdated=new Date();
+    refreshView();
+    $("updated").textContent=`Last refreshed ${dateTime(state.lastUpdated.toISOString())}`;
+    if(!state.orders.length) showMessage("The order-list endpoint returned no records. No sample data has been substituted.");
+  }catch(err){
+    if(err.name!=="AbortError"){
+      showMessage(`Could not load or display live data: ${err.message}\nIf the message refers to a network request, check that /pharma/list is reachable and allows browser requests (CORS).`,true);
+      $("rows").innerHTML='<tr><td colspan="7" class="empty">Live data could not be loaded.</td></tr>';
+      $("rowCount").textContent="Unable to load";
+    }
+  }finally{
+    if(currentAbortCtrl===controller){
+      currentAbortCtrl=null;
+      if(refreshButton){refreshButton.disabled=false;refreshButton.textContent="Refresh";}
+    }
+  }
+}
+
+function exportCsv(){
+  const rows=visibleRows();
+  const data=[["Date","Branch","Rider Name","Vehicle No","Scheduled Trips-Target","Actual Trips","Deviation","% Performance","Status"],
+    ...rows.map(r=>[selectedDate(),r.branch,r.name,r.vehicles.join(" / "),r.scheduled,r.actual,r.deviation,r.performance===null?"":r.performance.toFixed(1)+"%",r.status])];
+  const csv=data.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=`rider-dispatch-performance-${selectedDate()}.csv`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("reportDate").value=todayEAT();
+$("reportDate").addEventListener("change",()=>{state.expanded=null;refreshView();});
+$("branchFilter").addEventListener("change",()=>{state.expanded=null;render();});
+$("search").addEventListener("input",render);$("refresh").addEventListener("click",loadData);$("export").addEventListener("click",exportCsv);
+document.querySelector("thead").addEventListener("click",e=>{const th=e.target.closest("th[data-sort]");if(!th)return;const k=th.dataset.sort;if(state.sortKey===k)state.sortDir*=-1;else{state.sortKey=k;state.sortDir=1;}render();});
+$("rows").addEventListener("click",e=>{
+  if(e.target.closest("tr.trip-row")){const trip=e.target.closest("tr.trip-row");state.expandedTrip=state.expandedTrip===trip.dataset.trip?null:trip.dataset.trip;render();return;}
+  const rider=e.target.closest("tr.rider");if(!rider)return;state.expanded=state.expanded===rider.dataset.rider?null:rider.dataset.rider;state.expandedTrip=null;render();
+});
+loadData();setInterval(loadData,AUTO_REFRESH_MS);
+</script>
+</body>
+</html>
