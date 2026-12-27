@@ -78,10 +78,15 @@ footer{text-align:center;color:#9aacc3;font-size:11px;padding:18px;border-top:1p
 "use strict";
 
 const AUTO_REFRESH_MS = 600000;
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_DB_NAME = "philmed-rider-dispatch";
+const CACHE_STORE_NAME = "api-cache";
+const CACHE_VERSION = 1;
 const DATA_LOOKBACK_DAYS = 365;
 const ON_TRACK_MIN = 90;
 const AVERAGE_MIN = 60;
 let currentAbortCtrl = null;
+let cacheDbPromise = null;
 
 const STORAGE_KEY = "riderDispatchScheduledTargets.v2";
 const state = {
@@ -126,29 +131,70 @@ function getFetchRange(){
   start.setUTCDate(start.getUTCDate()-DATA_LOOKBACK_DAYS+1);
   return {startDate:formatFetchDate(start),endDate};
 }
-async function fetchWithRetry(url,options={},maxRetries=3){
+async function fetchWithRetry(url,options={},maxRetries=1){
   for(let attempt=0;attempt<=maxRetries;attempt++){
     try{
-      const response=await fetch(url,options);
+      const response=await fetch(url,{...options,cache:"no-store"});
       if(response.status===409 && attempt<maxRetries){
-        const delay=Math.pow(2,attempt)*1000+Math.random()*500;
-        showMessage(`Rate limited — retrying in ${Math.round(delay/1000)}s...`);
-        await new Promise(resolve=>setTimeout(resolve,delay));
+        await new Promise(resolve=>setTimeout(resolve,500));
         continue;
       }
-      if(!response.ok)throw new Error("HTTP "+response.status);
+      if(!response.ok) throw new Error("HTTP "+response.status);
       return await response.json();
     }catch(err){
-      if(err.name==="AbortError")throw err;
+      if(err.name==="AbortError") throw err;
       if(attempt<maxRetries){
-        const delay=Math.pow(2,attempt)*700+Math.random()*300;
-        await new Promise(resolve=>setTimeout(resolve,delay));
+        await new Promise(resolve=>setTimeout(resolve,350));
         continue;
       }
       throw err;
     }
   }
 }
+
+// IndexedDB stores the full order response without localStorage's small quota.
+function openCacheDb(){
+  if(cacheDbPromise) return cacheDbPromise;
+  cacheDbPromise=new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){reject(new Error("IndexedDB unavailable"));return;}
+    const request=indexedDB.open(CACHE_DB_NAME,CACHE_VERSION);
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains(CACHE_STORE_NAME)) db.createObjectStore(CACHE_STORE_NAME,{keyPath:"key"});
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Could not open cache"));
+  }).catch(err=>{cacheDbPromise=null;throw err;});
+  return cacheDbPromise;
+}
+async function readOrderCache(key){
+  try{
+    const db=await openCacheDb();
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction(CACHE_STORE_NAME,"readonly");
+      const req=tx.objectStore(CACHE_STORE_NAME).get(key);
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>reject(req.error);
+    });
+  }catch(err){console.warn("Order cache read failed:",err);return null;}
+}
+async function writeOrderCache(key,orders){
+  try{
+    const db=await openCacheDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(CACHE_STORE_NAME,"readwrite");
+      tx.objectStore(CACHE_STORE_NAME).put({key,orders,savedAt:Date.now()});
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error);
+      tx.onabort=()=>reject(tx.error||new Error("Cache write aborted"));
+    });
+  }catch(err){console.warn("Order cache write failed:",err);}
+}
+function riderCacheKey(){
+  const range=getFetchRange();
+  return `rider-orders-v${CACHE_VERSION}:${range.startDate}:${range.endDate}`;
+}
+
 async function fetchRiderData(signal){
   const {startDate,endDate}=getFetchRange();
   const baseUrl=window.API_CONFIG.API_URL.endsWith("/")?window.API_CONFIG.API_URL:`${window.API_CONFIG.API_URL}/`;
@@ -332,24 +378,50 @@ function render(){
 }
 function refreshView(){populateFilters();state.rows=buildRows();render();}
 
-async function loadData(){
+async function loadData(force=false){
   if(currentAbortCtrl) currentAbortCtrl.abort();
-  currentAbortCtrl=new AbortController();
-  const controller=currentAbortCtrl;
+  const controller=new AbortController();
+  currentAbortCtrl=controller;
   const refreshButton=$("refresh");
-  if(refreshButton){refreshButton.disabled=true;refreshButton.textContent="Loading…";}
+  if(refreshButton){refreshButton.disabled=true;refreshButton.textContent="Updating…";}
   showMessage("");
+  const cacheKey=riderCacheKey();
+  let cache=null;
+
   try{
-    state.orders=await fetchRiderData(controller.signal);
+    // Paint cached data first. The user sees the dashboard without waiting for the API.
+    cache=await readOrderCache(cacheKey);
+    if(controller.signal.aborted) return;
+    if(cache && Array.isArray(cache.orders)){
+      state.orders=cache.orders;
+      refreshView();
+      state.lastUpdated=new Date(cache.savedAt);
+      $("updated").textContent=`Showing saved data from ${dateTime(state.lastUpdated.toISOString())}`;
+      if(Date.now()-cache.savedAt<CACHE_TTL_MS && !force){
+        showMessage("Showing recently cached data. It will refresh automatically when the cache expires.");
+        return;
+      }
+      showMessage("Showing saved data while the latest records are retrieved…");
+    }
+
+    const freshOrders=await fetchRiderData(controller.signal);
+    if(controller.signal.aborted) return;
+    state.orders=freshOrders;
     state.lastUpdated=new Date();
     refreshView();
     $("updated").textContent=`Last refreshed ${dateTime(state.lastUpdated.toISOString())}`;
-    if(!state.orders.length) showMessage("The order-list endpoint returned no records. No sample data has been substituted.");
+    showMessage(freshOrders.length?"":"The order-list endpoint returned no records. No sample data has been substituted.");
+    // Do not block the visible dashboard on the cache write.
+    writeOrderCache(cacheKey,freshOrders);
   }catch(err){
     if(err.name!=="AbortError"){
-      showMessage(`Could not load or display live data: ${err.message}\nIf the message refers to a network request, check that /pharma/list is reachable and allows browser requests (CORS).`,true);
-      $("rows").innerHTML='<tr><td colspan="7" class="empty">Live data could not be loaded.</td></tr>';
-      $("rowCount").textContent="Unable to load";
+      if(cache && Array.isArray(cache.orders)){
+        showMessage(`Could not refresh live data (${err.message}). Showing the last saved data instead.`);
+      }else{
+        showMessage(`Could not load live data: ${err.message}\nCheck that /pharma/list is reachable and allows browser requests (CORS).`,true);
+        $("rows").innerHTML='<tr><td colspan="7" class="empty">Live data could not be loaded. Please try Refresh.</td></tr>';
+        $("rowCount").textContent="Unable to load";
+      }
     }
   }finally{
     if(currentAbortCtrl===controller){
@@ -374,7 +446,7 @@ function exportCsv(){
 $("reportDate").value=todayEAT();
 $("reportDate").addEventListener("change",()=>{state.expanded=null;refreshView();});
 $("branchFilter").addEventListener("change",()=>{state.expanded=null;render();});
-$("search").addEventListener("input",render);$("refresh").addEventListener("click",loadData);$("export").addEventListener("click",exportCsv);
+$("search").addEventListener("input",render);$("refresh").addEventListener("click",()=>loadData(true));$("export").addEventListener("click",exportCsv);
 document.querySelector("thead").addEventListener("click",e=>{const th=e.target.closest("th[data-sort]");if(!th)return;const k=th.dataset.sort;if(state.sortKey===k)state.sortDir*=-1;else{state.sortKey=k;state.sortDir=1;}render();});
 $("rows").addEventListener("click",e=>{
   if(e.target.closest("tr.trip-row")){const trip=e.target.closest("tr.trip-row");state.expandedTrip=state.expandedTrip===trip.dataset.trip?null:trip.dataset.trip;render();return;}
