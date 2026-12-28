@@ -33,19 +33,19 @@ footer{text-align:center;color:#738093;font-size:11px;padding:18px;border-top:1p
 </style>
 </head>
 <body>
-<header><div><h1>Scheduled Trips Management</h1><div class="sub">Maintain fixed rider trip targets by branch</div></div><a href="Riders-Dashboard">← Back to Rider Performance</a></header>
+<header><div><h1>Scheduled Trips Management</h1><div class="sub">Maintain fixed rider trip targets by branch</div></div><a href="Riders-Dashboard.html">← Back to Rider Performance</a></header>
 <main>
 <div id="message" class="message" role="status"></div>
 <section class="panel">
 <h2 id="formTitle">Add a fixed rider target</h2>
-<p>Set one fixed trip target for each rider and branch. The target remains unchanged when you select a different reporting date on the performance dashboard.</p><p class="hint">Entries are shared with the dashboard when both HTML files are opened from the same browser and website origin.</p>
+<p>Set one fixed trip target for each rider and branch. The target remains unchanged when you select a different reporting date on the performance dashboard.</p><p class="hint">Targets are saved centrally online and are shared with the Rider Dispatch Performance dashboard for everyone using the site.</p>
 <form id="scheduleForm">
 <div class="form-grid">
 <div class="field"><label for="branch">BRANCH</label><input id="branch" list="branchOptions" placeholder="e.g. Nairobi" required><datalist id="branchOptions"></datalist></div>
 <div class="field"><label for="rider">RIDER NAME</label><input id="rider" list="riderOptions" placeholder="Rider full name" required><datalist id="riderOptions"></datalist></div>
 <div class="field"><label for="trips">SCHEDULED TRIPS</label><input id="trips" type="number" min="0" step="1" placeholder="e.g. 5" required></div>
 </div>
-<div class="actions"><button class="primary" type="submit" id="saveBtn">Save schedule</button><button type="button" id="cancelBtn" hidden>Cancel edit</button><span class="small" id="saveStatus">Schedules are stored in this browser.</span></div>
+<div class="actions"><button class="primary" type="submit" id="saveBtn">Save schedule</button><button type="button" id="cancelBtn" hidden>Cancel edit</button><div class="field" style="min-width:260px;flex:1"><label for="adminKey">MANAGEMENT KEY</label><input id="adminKey" type="password" autocomplete="off" placeholder="Enter private management key"></div><button type="button" id="connectBtn">Use key for this tab</button><span class="small" id="saveStatus">Connecting to online schedules…</span></div>
 </form>
 </section>
 
@@ -76,35 +76,73 @@ footer{text-align:center;color:#738093;font-size:11px;padding:18px;border-top:1p
 <footer>PHILMED · Scheduled Trips Management · MIS.DPT</footer>
 <script>
 "use strict";
-const STORAGE_KEY="riderDispatchScheduledTargets.v2";
+const TARGETS_API_URL="https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/scheduled-targets";
+const ADMIN_SESSION_KEY="philmedScheduledTargetsAdminKey";
 const $=id=>document.getElementById(id);
 const txt=v=>String(v??"").trim();
 const norm=v=>txt(v).toLocaleLowerCase().replace(/\s+/g," ");
 const makeId=(branch,rider)=>[norm(branch),norm(rider)].join("|");
-let migrationCount=0;
-let records=load(),editingId=null,pendingRows=[];
-function load(){
- try{
-  const a=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(!Array.isArray(a))return [];
+let records=[],editingId=null,pendingRows=[];
+async function load(){
+  const response=await fetch(TARGETS_API_URL,{method:"GET",cache:"no-store",headers:{"Accept":"application/json"}});
+  if(!response.ok) throw new Error(`Could not load online schedules (HTTP ${response.status})`);
+  const payload=await response.json();
+  if(!payload || payload.success!==true || !Array.isArray(payload.records)) throw new Error("Online schedules returned an unexpected response.");
   const map=new Map();
-  for(const x of a){if(!x||!x.branch||!x.riderName||!Number.isInteger(x.scheduledTrips)||x.scheduledTrips<0)continue;
-   const id=makeId(x.branch,x.riderName);if(map.has(id))migrationCount++;
-   map.set(id,{id,branch:txt(x.branch),riderName:txt(x.riderName),scheduledTrips:x.scheduledTrips});
+  for(const x of payload.records){
+    if(!x || !x.branch || !x.riderName || !Number.isInteger(Number(x.scheduledTrips)) || Number(x.scheduledTrips)<0) continue;
+    const id=makeId(x.branch,x.riderName);
+    map.set(id,{id:txt(x.id)||id,branch:txt(x.branch),riderName:txt(x.riderName),scheduledTrips:Number(x.scheduledTrips)});
   }
-  return [...map.values()];
- }catch(e){return []}
+  records=[...map.values()];
+  return records;
 }
-function persist(){try{const payload=JSON.stringify(records);localStorage.setItem(STORAGE_KEY,payload);const saved=localStorage.getItem(STORAGE_KEY);if(saved!==payload)throw new Error("Browser storage verification failed.");$("saveStatus").textContent=`${records.length} schedule entry/entries saved in this browser.`;return true}catch(e){message(`Could not save schedules: ${e.message||e}. The import was not confirmed. Check browser storage permissions or available storage space.`,true);return false}}
+function getAdminKey(){
+  const typed=txt($("adminKey").value);
+  if(typed){sessionStorage.setItem(ADMIN_SESSION_KEY,typed);return typed;}
+  return sessionStorage.getItem(ADMIN_SESSION_KEY)||"";
+}
+async function saveOnline(nextRecords){
+  const adminKey=getAdminKey();
+  if(!adminKey) throw new Error("Enter your private management key before saving changes.");
+  const response=await fetch(TARGETS_API_URL,{
+    method:"POST",cache:"no-store",
+    headers:{"Content-Type":"application/json","X-Admin-Key":adminKey},
+    body:JSON.stringify({records:nextRecords.map(r=>({id:r.id,branch:r.branch,riderName:r.riderName,scheduledTrips:r.scheduledTrips}))})
+  });
+  let payload={};try{payload=await response.json()}catch(_){}
+  if(!response.ok || payload.success!==true){
+    if(response.status===401 || response.status===403) throw new Error("Management key was rejected. Check the key and try again.");
+    throw new Error(payload.error||payload.message||`Online save failed (HTTP ${response.status}).`);
+  }
+  records=Array.isArray(payload.records)?payload.records.map(x=>({
+    id:txt(x.id)||makeId(x.branch,x.riderName),branch:txt(x.branch),riderName:txt(x.riderName),scheduledTrips:Number(x.scheduledTrips)
+  })):nextRecords;
+  $("saveStatus").textContent=`${records.length} target(s) saved online.`;
+  return true;
+}
 function message(s,error=false){$("message").textContent=s;$("message").className="message"+(error?" error":"");$("message").style.display=s?"block":"none"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function resetForm(){editingId=null;$("scheduleForm").reset();$("formTitle").textContent="Add a fixed rider target";$("saveBtn").textContent="Save target";$("cancelBtn").hidden=true}
-function save(e){e.preventDefault();const branch=txt($("branch").value),riderName=txt($("rider").value),raw=$("trips").value,n=Number(raw);
-if(!branch||!riderName||raw===""||!Number.isInteger(n)||n<0){message("Enter a branch, rider and whole number of scheduled trips (zero or more).",true);return}
-const id=makeId(branch,riderName),entry={id,branch,riderName,scheduledTrips:n};
-records=records.filter(x=>x.id!==id&&(!editingId||x.id!==editingId));records.push(entry);
-if(!persist())return;resetForm();render();message(`Saved fixed target of ${n} trip(s) for ${riderName} · ${branch}.`)}
+async function save(e){
+  e.preventDefault();
+  const branch=txt($("branch").value),riderName=txt($("rider").value),raw=$("trips").value,n=Number(raw);
+  if(!branch||!riderName||raw===""||!Number.isInteger(n)||n<0){message("Enter a branch, rider and whole number of scheduled trips (zero or more).",true);return}
+  const id=makeId(branch,riderName),entry={id,branch,riderName,scheduledTrips:n};
+  const next=records.filter(x=>x.id!==id&&(!editingId||x.id!==editingId));
+  next.push(entry);
+  $("saveBtn").disabled=true;
+  try{await saveOnline(next);resetForm();render();message(`Saved online: ${n} scheduled trip(s) for ${riderName} · ${branch}.`);}
+  catch(err){message(err.message,true);}
+  finally{$("saveBtn").disabled=false;}
+}
 function edit(id){const r=records.find(x=>x.id===id);if(!r)return;editingId=id;$("branch").value=r.branch;$("rider").value=r.riderName;$("trips").value=r.scheduledTrips;$("formTitle").textContent="Edit fixed rider target";$("saveBtn").textContent="Update target";$("cancelBtn").hidden=false;window.scrollTo({top:0,behavior:"smooth"})}
-function del(id){const r=records.find(x=>x.id===id);if(!r||!confirm(`Delete fixed target for ${r.riderName} · ${r.branch}?`))return;records=records.filter(x=>x.id!==id);persist();render();message("Schedule entry deleted.")}
+async function del(id){
+  const r=records.find(x=>x.id===id);
+  if(!r||!confirm(`Delete fixed target for ${r.riderName} · ${r.branch}?`))return;
+  try{await saveOnline(records.filter(x=>x.id!==id));render();message("Schedule entry deleted from the online database.");}
+  catch(err){message(err.message,true);}
+}
 function render(){const q=norm($("filter").value);const list=records.filter(r=>!q||norm([r.branch,r.riderName].join(" ")).includes(q)).sort((a,b)=>a.branch.localeCompare(b.branch)||a.riderName.localeCompare(b.riderName));
 $("recordCount").textContent=`${list.length} displayed · ${records.length} total schedule entries`;
 $("scheduleRows").innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.branch)}</td><td>${esc(r.riderName)}</td><td>${r.scheduledTrips}</td><td><button data-edit="${esc(r.id)}">Edit</button> <button class="danger" data-delete="${esc(r.id)}">Delete</button></td></tr>`).join(""):'<tr><td colspan="4" class="small">No schedule entries found.</td></tr>';
@@ -122,24 +160,61 @@ pendingRows=rows.slice(1).map((r,i)=>{const branch=txt(r[ix.branch]),riderName=t
 $("previewRows").innerHTML=pendingRows.map(r=>`<tr><td>${r.line}</td><td>${esc(r.branch||"—")}</td><td>${esc(r.riderName||"—")}</td><td>${Number.isFinite(r.scheduledTrips)?r.scheduledTrips:"—"}</td><td style="color:${r.valid?"#70e0ad":"#ff9a9a"}">${r.error}</td></tr>`).join("");
 const valid=pendingRows.filter(r=>r.valid).length,invalid=pendingRows.length-valid;$("previewSummary").textContent=`File read successfully: ${file.name}. ${pendingRows.length} data row(s) found · ${valid} valid · ${invalid} invalid. Invalid rows will be skipped. Duplicate branch/rider rows update the same fixed target.`;$("preview").style.display="block";$("uploadBtn").disabled=!valid;$("clearPreview").hidden=false;$("fileStatus").textContent=file.name;
 }catch(e){message("CSV NOT IMPORTED. "+e.message+" Check the template headers: Branch, Rider Name, Scheduled Trips.",true);$("fileStatus").textContent="CSV validation failed — see error above.";$("preview").style.display="none"}}
-function importCsv(){
+async function importCsv(){
  const good=pendingRows.filter(r=>r.valid),invalid=pendingRows.length-good.length;
  if(!good.length){message("CSV NOT IMPORTED: there are no valid data rows. Correct the errors shown in the preview and select the file again.",true);return}
- const previous=records.map(r=>({...r}));let added=0,updated=0;
- for(const r of good){const id=makeId(r.branch,r.riderName),idx=records.findIndex(x=>x.id===id),obj={id,branch:r.branch,riderName:r.riderName,scheduledTrips:r.scheduledTrips};if(idx>=0){records[idx]=obj;updated++}else{records.push(obj);added++}}
- if(persist()){
-  render();message(`IMPORT SUCCESSFUL ✓\nFile: ${$("csvFile").files[0]?.name||"Selected CSV"}\nRows processed: ${good.length}\nNew targets added: ${added}\nExisting targets updated: ${updated}\nInvalid rows skipped: ${invalid}\nSaved targets now in this browser: ${records.length}.`);
-  pendingRows=[];$("csvFile").value="";$("uploadBtn").disabled=true;$("preview").style.display="none";$("clearPreview").hidden=true;$("fileStatus").textContent=`Import successful — ${good.length} rows saved.`;
- }else{records=previous;render();$("fileStatus").textContent="Import failed — no changes saved."}
+ const previous=records.map(r=>({...r}));
+ let added=0,updated=0;
+ try{
+  await load();
+  const next=records.map(r=>({...r}));
+  for(const r of good){
+    const id=makeId(r.branch,r.riderName),idx=next.findIndex(x=>makeId(x.branch,x.riderName)===id);
+    const obj={id,branch:r.branch,riderName:r.riderName,scheduledTrips:r.scheduledTrips};
+    if(idx>=0){next[idx]=obj;updated++}else{next.push(obj);added++}
+  }
+  await saveOnline(next);render();
+  message(`IMPORT SUCCESSFUL ✓\\nFile: ${$("csvFile").files[0]?.name||"Selected CSV"}\\nRows processed: ${good.length}\\nNew targets added: ${added}\\nExisting targets updated: ${updated}\\nInvalid rows skipped: ${invalid}\\nTotal online targets: ${records.length}.`);
+  pendingRows=[];$("csvFile").value="";$("uploadBtn").disabled=true;$("preview").style.display="none";$("clearPreview").hidden=true;$("fileStatus").textContent=`Import successful — ${good.length} rows saved online.`;
+ }catch(err){records=previous;render();message(`CSV NOT IMPORTED. ${err.message}`,true);$("fileStatus").textContent="Import failed — no online changes were made.";}
 }
 function exportCsv(){const lines=[["Branch","Rider Name","Scheduled Trips"],...records.map(r=>[r.branch,r.riderName,r.scheduledTrips])];download("scheduled-trips.csv",lines.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8")}
 function backup(){download("scheduled-trips-backup.json",JSON.stringify(records,null,2),"application/json")}
-async function restore(file){if(!file)return;try{const arr=JSON.parse(await file.text());if(!Array.isArray(arr))throw Error("Backup must be a JSON array.");const map=new Map();for(const x of arr){if(!x||typeof x.branch!=="string"||typeof x.riderName!=="string"||!Number.isInteger(x.scheduledTrips)||x.scheduledTrips<0)continue;const id=makeId(x.branch,x.riderName);map.set(id,{id,branch:txt(x.branch),riderName:txt(x.riderName),scheduledTrips:x.scheduledTrips})}const valid=[...map.values()];if(!confirm(`Replace current fixed targets with ${valid.length} valid rider/branch entries?`))return;records=valid;if(persist()){render();message(`Restored ${valid.length} fixed targets. Any legacy dates were ignored.`)}}catch(e){message("Could not restore backup: "+e.message,true)}finally{$("backupFile").value=""}}
-$("scheduleForm").addEventListener("submit",save);$("cancelBtn").addEventListener("click",resetForm);$("filter").addEventListener("input",render);
+async function restore(file){
+ if(!file)return;
+ try{
+  const arr=JSON.parse(await file.text());
+  if(!Array.isArray(arr))throw Error("Backup must be a JSON array.");
+  const map=new Map();
+  for(const x of arr){
+    if(!x||typeof x.branch!=="string"||typeof x.riderName!=="string"||!Number.isInteger(x.scheduledTrips)||x.scheduledTrips<0)continue;
+    const id=makeId(x.branch,x.riderName);
+    map.set(id,{id,branch:txt(x.branch),riderName:txt(x.riderName),scheduledTrips:x.scheduledTrips});
+  }
+  const valid=[...map.values()];
+  if(!confirm(`Replace the online schedule list with ${valid.length} valid rider/branch entries?`))return;
+  await saveOnline(valid);render();message(`Restored ${valid.length} targets to the online database.`);
+ }catch(e){message("Could not restore online backup: "+e.message,true)}
+ finally{$("backupFile").value=""}
+}
+async function connectKey(){
+ const keyValue=txt($("adminKey").value);
+ if(!keyValue){message("Enter the private management key first.",true);return;}
+ sessionStorage.setItem(ADMIN_SESSION_KEY,keyValue);
+ $("saveStatus").textContent="Management key held for this tab.";
+ message("Management key is ready for this tab. The server checks it when you save.");
+}
+async function initialLoad(){
+ $("saveBtn").disabled=true;
+ try{await load();$("saveStatus").textContent=`${records.length} target(s) loaded from the online database.`;render();}
+ catch(err){$("saveStatus").textContent="Could not connect to online schedules.";message(err.message,true);$("scheduleRows").innerHTML='<tr><td colspan="4" class="small">Online schedules could not be loaded. Refresh this page to try again.</td></tr>';}
+ finally{$("saveBtn").disabled=false;}
+}
+$("scheduleForm").addEventListener("submit",save);$("connectBtn").addEventListener("click",connectKey);$("cancelBtn").addEventListener("click",resetForm);$("filter").addEventListener("input",render);
 $("scheduleRows").addEventListener("click",e=>{const a=e.target.closest("[data-edit]"),b=e.target.closest("[data-delete]");if(a)edit(a.dataset.edit);if(b)del(b.dataset.delete)});
 $("templateBtn").addEventListener("click",template);$("csvFile").addEventListener("change",e=>previewFile(e.target.files[0]));$("uploadBtn").addEventListener("click",importCsv);
 $("clearPreview").addEventListener("click",()=>{pendingRows=[];$("csvFile").value="";$("preview").style.display="none";$("uploadBtn").disabled=true;$("clearPreview").hidden=true;$("fileStatus").textContent="No file selected."});
 $("exportBtn").addEventListener("click",exportCsv);$("backupBtn").addEventListener("click",backup);$("restoreBtn").addEventListener("click",()=>$("backupFile").click());$("backupFile").addEventListener("change",e=>restore(e.target.files[0]));
-render();if(migrationCount){persist();message(`Converted legacy date-based schedules into fixed targets. ${migrationCount} duplicate dated entr${migrationCount===1?"y was":"ies were"} consolidated; the last saved target for each rider/branch was retained.`)}
+initialLoad();
 </script>
 </body></html>
