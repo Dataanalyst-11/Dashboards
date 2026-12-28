@@ -13,6 +13,7 @@ h1{font-size:22px;margin:0;font-weight:750;letter-spacing:.01em}.sub{color:#aab4
 select,input{padding:10px 12px;border:1px solid #466080;border-radius:8px;background:#203957;color:#f7f9fd;font-size:14px;outline:none}
 select:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c9a64b22}
 select{min-width:180px}.filter input{min-width:150px}
+.nav-link{display:inline-flex;align-items:center;padding:10px 14px;border:1px solid #806a36;border-radius:8px;color:var(--gold2);text-decoration:none;font-weight:750;background:#c9a64b12}.nav-link:hover{background:#c9a64b24}
 main{padding:24px clamp(12px,3vw,36px) 40px;max-width:1600px;margin:auto}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .count{font-weight:750;color:var(--gold2)}.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
@@ -37,17 +38,23 @@ tbody tr.rider{cursor:pointer}tbody tr.rider:hover{background:#ffffff08}tbody tr
 .empty{text-align:center;color:var(--muted);padding:42px 15px}
 .message{margin:0 0 14px;padding:11px 14px;border-radius:8px;background:#403319;color:#f0ce7a;display:none;white-space:pre-wrap;border:1px solid #806a36}
 .error{background:#401e24;color:#ffaaaa;border-color:#78343d}.meta{font-size:12px;color:var(--muted)}
-footer{text-align:center;color:#9aacc3;font-size:11px;padding:18px;border-top:1px solid #304765}
-@media(max-width:650px){header{align-items:flex-start}.filter{width:100%;align-items:flex-start}.filter select,.filter input{width:100%}.filter label{align-self:center}.tools{width:100%}.tools input{width:100%}.detail{padding:12px}.table-shell{max-height:70vh}}
+footer{text-align:center;color:#9aacc3;font-size:11px;font-weight:400;padding:20px 18px;border-top:1px solid #304765;letter-spacing:normal}
+.footer-credit{font-size:12px;font-weight:800;letter-spacing:.025em;margin-bottom:5px}
+.footer-brand,.footer-time{color:var(--gold2);font-weight:900}
+.footer-note{font-size:11px;font-weight:400;color:#9aacc3;line-height:1.5}
+@media(max-width:650px){header{align-items:flex-start}.filter{width:100%;align-items:flex-start}.filter select,.filter input{width:100%}.filter label{align-self:center}.custom-dates{display:grid;grid-template-columns:auto 1fr;width:100%;align-items:center}.custom-dates[hidden]{display:none}.tools{width:100%}.tools input{width:100%}.detail{padding:12px}.table-shell{max-height:70vh}footer{display:flex;flex-direction:column;gap:4px}}
 </style>
 </head>
 <body>
 <header>
   <div><h1>Rider Dispatch Performance</h1><div class="sub">Dispatch performance by rider and branch</div></div>
   <div class="filter">
-    <div class="date-filter"><label for="reportDate">DATE</label><input id="reportDate" type="date"></div>
+    <div class="date-filter"><label for="datePreset">DATE</label><select id="datePreset"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="custom">Custom Range</option></select></div>
+    <div class="date-filter custom-dates" id="customDates" hidden>
+      <label for="dateFrom">FROM</label><input id="dateFrom" type="date">
+      <label for="dateTo">TO</label><input id="dateTo" type="date">
+    </div>
     <label for="branchFilter">BRANCH</label><select id="branchFilter"><option value="">All Branches</option></select>
-    
   </div>
 </header>
 <main>
@@ -65,9 +72,8 @@ footer{text-align:center;color:#9aacc3;font-size:11px;padding:18px;border-top:1p
       <tbody id="rows"><tr><td colspan="7" class="empty">Loading dispatched orders…</td></tr></tbody>
     </table>
   </div>
-  <div class="meta" style="margin-top:12px">Actual trips are calculated from dispatched records in the live order list. Click a rider to see that rider’s dispatched order records, dispatch times, invoice numbers and customers. Times are shown in East Africa Time (EAT).</div>
 </main>
-<footer>·Designed and Managed by MIS.DPT· <span id="updated">Not yet refreshed</span></footer>
+<footer><div class="footer-credit">Designed and Managed by <span class="footer-brand">MIS.DPT·</span> <span id="updated" class="footer-time">Not yet refreshed</span></div><div class="footer-note">Actual trips are calculated from dispatched records in the live order list. Click a rider to see that rider’s dispatched order records, dispatch times, invoice numbers and customers. Times are shown in East Africa Time (EAT).</div></footer>
 <script>
   window.API_CONFIG = {
     API_URL: "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/"
@@ -81,13 +87,16 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const CACHE_DB_NAME = "philmed-rider-dispatch";
 const CACHE_STORE_NAME = "api-cache";
 const CACHE_VERSION = 1;
-const DATA_LOOKBACK_DAYS = 365;
+const DATA_LOOKBACK_DAYS = 90;
 const ON_TRACK_MIN = 90;
 const AVERAGE_MIN = 60;
 let currentAbortCtrl = null;
 let cacheDbPromise = null;
 
-const TARGETS_API_URL = "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/scheduled-targets";
+const SCHEDULED_TARGETS_URL =
+  "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/scheduled-targets";
+const TARGETS_REFRESH_MS = 60000;
+
 const state = {
   orders: [], targets: [], rows: [],
   expanded: null, expandedTrip: null, lastUpdated: null, sortKey:"name", sortDir:1
@@ -123,7 +132,26 @@ function formatFetchDate(date){
   const dd=String(date.getUTCDate()).padStart(2,"0");
   return `${yyyy}-${mm}-${dd}`;
 }
+function getSelectedRange(){
+  const preset=$("datePreset")?.value||"today";
+  const today=todayEAT();
+  if(preset==="yesterday"){
+    const d=new Date(`${today}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate()-1);
+    const yesterday=formatFetchDate(d);
+    return {startDate:yesterday,endDate:yesterday,label:yesterday};
+  }
+  if(preset==="custom"){
+    const startDate=$("dateFrom").value;
+    const endDate=$("dateTo").value;
+    if(!startDate||!endDate||startDate>endDate) return {startDate:"",endDate:"",label:"Select a valid date range"};
+    return {startDate,endDate,label:startDate===endDate?startDate:`${startDate} to ${endDate}`};
+  }
+  return {startDate:today,endDate:today,label:today};
+}
 function getFetchRange(){
+  const range=getSelectedRange();
+  if(range.startDate&&range.endDate) return {startDate:range.startDate,endDate:range.endDate};
   const endDate=todayEAT();
   const end=new Date(`${endDate}T00:00:00Z`);
   const start=new Date(end);
@@ -235,24 +263,45 @@ function dateTime(value){
 }
 
 async function fetchScheduledTargets(){
-  const response=await fetch(TARGETS_API_URL,{method:"GET",cache:"no-store",headers:{"Accept":"application/json"}});
-  if(!response.ok) throw new Error(`Scheduled targets request failed (HTTP ${response.status})`);
-  const payload=await response.json();
-  if(!payload || payload.success!==true || !Array.isArray(payload.records)) throw new Error("Scheduled targets response was not in the expected format.");
-  const byRiderBranch=new Map();
-  for(const t of payload.records){
-    if(!t || !t.branch || !t.riderName || !Number.isInteger(Number(t.scheduledTrips)) || Number(t.scheduledTrips)<0) continue;
-    const id=[norm(t.branch),norm(t.riderName)].join("|");
-    byRiderBranch.set(id,{id:text(t.id)||id,branch:text(t.branch),riderName:text(t.riderName),scheduledTrips:Number(t.scheduledTrips)});
+  const response = await fetchWithRetry(SCHEDULED_TARGETS_URL,{
+    method:"GET",
+    headers:{"Accept":"application/json"}
+  });
+
+  if(!response || response.success!==true || !Array.isArray(response.records)){
+    throw new Error("The scheduled-targets endpoint returned an invalid response.");
   }
-  state.targets=[...byRiderBranch.values()];
-  return state.targets;
+
+  return response.records.map(t=>({
+    id:text(t.id),
+    branch:text(t.branch),
+    riderName:text(t.riderName),
+    scheduledTrips:Number(t.scheduledTrips)
+  })).filter(t=>
+    t.branch &&
+    t.riderName &&
+    Number.isInteger(t.scheduledTrips) &&
+    t.scheduledTrips>=0
+  );
 }
-function selectedDate(){return $("reportDate").value||todayEAT();}
+async function refreshScheduledTargets(showStatus=false){
+  try{
+    state.targets=await fetchScheduledTargets();
+    refreshView();
+    if(showStatus) showMessage("Scheduled targets successfully refreshed from the central server.");
+    return true;
+  }catch(err){
+    console.error("Could not retrieve scheduled targets:",err);
+    if(showStatus) showMessage("Could not refresh scheduled targets from the central server. Previously loaded targets have been retained.",true);
+    return false;
+  }
+}
+function selectedDate(){return getSelectedRange().label;}
 function selectedTargets(){return state.targets;}
 function showMessage(message,isError=false){const el=$("message");el.textContent=message;el.className="message"+(isError?" error":"");el.style.display=message?"block":"none";}
 function buildRows(){
-  const date=selectedDate(), rows=new Map();
+  const range=getSelectedRange(), rows=new Map();
+  if(!range.startDate||!range.endDate) return [];
   function ensure(name,branch){
     const n=text(name), b=text(branch); if(!n)return null;
     const id=key(n)+"|"+norm(b);
@@ -278,7 +327,8 @@ function buildRows(){
     const rider=riderName(order), branch=branchName(order), dispatched=dispatchTime(order);
     const row=ensure(rider,branch); if(!row)continue;
     const vehicle=vehicleNo(order); if(vehicle)row.vehicles.add(vehicle);
-    if(dispatched && dateKey(dispatched)===date){
+    const dispatchedDate=dispatched?dateKey(dispatched):"";
+    if(dispatchedDate && dispatchedDate>=range.startDate && dispatchedDate<=range.endDate){
       row.orders.push({source:order,dispatchedAt:dispatched,orderNumber:text(first(order,["orderNumber","orderNo","id"]))});
     }
   }
@@ -350,8 +400,11 @@ function renderOrders(row){
   const groups=new Map();
   for(const item of sorted){
     const groupKey=eatMinuteKey(item.dispatchedAt);
-    if(!groups.has(groupKey))groups.set(groupKey,{dispatchedAt:item.dispatchedAt,orders:[]});
-    groups.get(groupKey).orders.push(item);
+    if(!groups.has(groupKey))groups.set(groupKey,{dispatchedAt:item.dispatchedAt,orders:[],tripStatus:""});
+    const group=groups.get(groupKey);
+    group.orders.push(item);
+    const currentTripStatus=first(item.source,["tripStatus"]);
+    if(!group.tripStatus&&currentTripStatus) group.tripStatus=currentTripStatus;
   }
   // Earliest dispatch first, so Trip 1 is the earliest trip.
   const trips=[...groups.values()].sort((a,b)=>new Date(a.dispatchedAt)-new Date(b.dispatchedAt));
@@ -365,15 +418,15 @@ function renderOrders(row){
       const status=first(o,["orderTrackingStatus","status","dispatchStatus","deliveryStatus"]);
       return `<tr><td>${escapeHtml(invoice||"—")}</td><td>${escapeHtml(customer||"—")}</td><td>${escapeHtml(route||"—")}</td><td>${escapeHtml(status||"—")}</td></tr>`;
     }).join("");
-    return `<tr class="trip-row ${open?"selected":""}" data-trip="${escapeHtml(tripId)}"><td>${i+1}</td><td><strong>TRIP ${i+1}</strong></td><td>${escapeHtml(dateTime(trip.dispatchedAt))}</td></tr>`+
-      (open?`<tr class="trip-extra"><td colspan="3"><table class="trip-detail-table"><thead><tr><th>Invoice No</th><th>Customer Name</th><th>Route</th><th>Status</th></tr></thead><tbody>${details}</tbody></table></td></tr>`:"");
+    return `<tr class="trip-row ${open?"selected":""}" data-trip="${escapeHtml(tripId)}"><td>${i+1}</td><td><strong>TRIP ${i+1}</strong></td><td>${escapeHtml(dateTime(trip.dispatchedAt))}</td><td>${escapeHtml(trip.tripStatus||"—")}</td></tr>`+
+      (open?`<tr class="trip-extra"><td colspan="4"><table class="trip-detail-table"><thead><tr><th>Invoice No</th><th>Customer Name</th><th>Route</th><th>Status</th></tr></thead><tbody>${details}</tbody></table></td></tr>`:"");
   }).join("");
-  return `<tr class="detail-row"><td colspan="7"><div class="detail"><div class="detail-head">${row.actual} actual trip(s) identified from the order list · ${trips.length} dispatch-time group(s). Select a trip to view its orders.</div>${trips.length?`<table class="trip-table"><thead><tr><th>#</th><th>Number of Trips</th><th>Dispatched At (EAT)</th></tr></thead><tbody>${html}</tbody></table>`:'<div class="empty">No dispatched trip records found for this rider on this date.</div>'}</div></td></tr>`;
+  return `<tr class="detail-row"><td colspan="7"><div class="detail"><div class="detail-head">${row.actual} actual trip(s) identified from the order list · ${trips.length} dispatch-time group(s). Select a trip to view its orders.</div>${trips.length?`<table class="trip-table"><thead><tr><th>#</th><th>Number of Trips</th><th>Dispatched At (EAT)</th><th>Trip Status</th></tr></thead><tbody>${html}</tbody></table>`:'<div class="empty">No dispatched trip records found for this rider on this date.</div>'}</div></td></tr>`;
 }
 function render(){
   const rows=visibleRows();state.rowsVisible=rows;
   $("rowCount").textContent=`${rows.length} rider${rows.length===1?"":"s"} · ${selectedDate()}`;
-  if(!rows.length){$("rows").innerHTML='<tr><td colspan="7" class="empty">No riders or scheduled targets found for this date and branch.</td></tr>';return;}
+  if(!rows.length){$("rows").innerHTML='<tr><td colspan="7" class="empty">No riders or scheduled targets found for this date range and branch.</td></tr>';return;}
   let html="";
   for(const r of rows){
     const open=state.expanded===r.id,perf=r.performance===null?"—":`${r.performance.toFixed(1)}%`;
@@ -392,35 +445,58 @@ async function loadData(force=false){
   const refreshButton=$("refresh");
   if(refreshButton){refreshButton.disabled=true;refreshButton.textContent="Updating…";}
   showMessage("");
+  let targetsRefreshFailed=false;
+  try{
+    state.targets=await fetchScheduledTargets();
+  }catch(targetError){
+    targetsRefreshFailed=true;
+    console.error("Could not retrieve scheduled targets:",targetError);
+  }
+  if(controller.signal.aborted) return;
+
   const cacheKey=riderCacheKey();
   let cache=null;
+
   try{
-    await fetchScheduledTargets();
-    if(controller.signal.aborted) return;
-    refreshView();
+    // Paint cached data first. The user sees the dashboard without waiting for the API.
     cache=await readOrderCache(cacheKey);
     if(controller.signal.aborted) return;
     if(cache && Array.isArray(cache.orders)){
       state.orders=cache.orders;
       refreshView();
       state.lastUpdated=new Date(cache.savedAt);
-      $("updated").textContent=`Last updated ${dateTime(state.lastUpdated.toISOString())}`;
+      $("updated").textContent=`Showing saved data from ${dateTime(state.lastUpdated.toISOString())}`;
+      if(Date.now()-cache.savedAt<CACHE_TTL_MS && !force){
+        showMessage(targetsRefreshFailed
+          ? "Showing recently cached dispatch data. Scheduled targets could not be refreshed from the central server; previously loaded targets have been retained."
+          : "Showing recently cached data. It will refresh automatically when the cache expires.",
+          targetsRefreshFailed
+        );
+        return;
+      }
+      showMessage("Showing saved data while the latest records are retrieved…");
     }
+
     const freshOrders=await fetchRiderData(controller.signal);
     if(controller.signal.aborted) return;
     state.orders=freshOrders;
     state.lastUpdated=new Date();
     refreshView();
     $("updated").textContent=`Last refreshed ${dateTime(state.lastUpdated.toISOString())}`;
-    showMessage(freshOrders.length?"":"The order-list endpoint returned no records. No sample data has been substituted.");
+    showMessage(targetsRefreshFailed
+      ? "Dispatch data refreshed, but scheduled targets could not be refreshed from the central server. Previously loaded targets have been retained."
+      : (freshOrders.length?"":"The order-list endpoint returned no records. No sample data has been substituted."),
+      targetsRefreshFailed
+    );
+    // Do not block the visible dashboard on the cache write.
     writeOrderCache(cacheKey,freshOrders);
   }catch(err){
     if(err.name!=="AbortError"){
       if(cache && Array.isArray(cache.orders)){
-        showMessage(`Could not refresh live order data (${err.message}). Showing the last available order records.`,true);
+        showMessage(`Could not refresh live data (${err.message}). Showing the last saved data instead.${targetsRefreshFailed?" Scheduled targets could not be refreshed either.":""}`,targetsRefreshFailed);
       }else{
-        showMessage(`Could not load dashboard data: ${err.message}`,true);
-        $("rows").innerHTML='<tr><td colspan="7" class="empty">Dashboard data could not be loaded. Please try Refresh.</td></tr>';
+        showMessage(`Could not load live data: ${err.message}\nCheck that /pharma/list is reachable and allows browser requests (CORS).`,true);
+        $("rows").innerHTML='<tr><td colspan="7" class="empty">Live data could not be loaded. Please try Refresh.</td></tr>';
         $("rowCount").textContent="Unable to load";
       }
     }
@@ -431,27 +507,38 @@ async function loadData(force=false){
     }
   }
 }
-async function refreshTargetsOnly(){
-  try{await fetchScheduledTargets();refreshView();}
-  catch(err){showMessage(`Could not refresh central scheduled targets: ${err.message}`,true);}
-}
 
 function exportCsv(){
   const rows=visibleRows();
-  const data=[["Date","Branch","Rider Name","Vehicle No","Scheduled Trips-Target","Actual Trips","Deviation","% Performance","Status"],
+  const data=[["Date Range","Branch","Rider Name","Vehicle No","Scheduled Trips-Target","Actual Trips","Deviation","% Performance","Status"],
     ...rows.map(r=>[selectedDate(),r.branch,r.name,r.vehicles.join(" / "),r.scheduled,r.actual,r.deviation,r.performance===null?"":r.performance.toFixed(1)+"%",r.status])];
   const csv=data.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=`rider-dispatch-performance-${selectedDate()}.csv`;
+  a.href=url;a.download=`rider-dispatch-performance-${selectedDate().replace(/[^a-z0-9-]+/gi,"_")}.csv`;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-$("reportDate").value=todayEAT();
-// If Scheduled Trips Management is open in another tab, sync its saved targets immediately.
-
-$("reportDate").addEventListener("change",()=>{state.expanded=null;refreshView();});
+$("datePreset").value="today";
+$("dateFrom").value=todayEAT();
+$("dateTo").value=todayEAT();
+$("customDates").hidden=true;
+$("datePreset").addEventListener("change",()=>{
+  const isCustom=$("datePreset").value==="custom";
+  $("customDates").hidden=!isCustom;
+  state.expanded=null;
+  if(!isCustom) loadData(true);
+});
+function applyCustomDateRange(){
+  const from=$("dateFrom").value,to=$("dateTo").value;
+  if(!from||!to) return;
+  if(from>to){showMessage("The Custom Range start date cannot be later than the end date.",true);return;}
+  state.expanded=null;
+  loadData(true);
+}
+$("dateFrom").addEventListener("change",applyCustomDateRange);
+$("dateTo").addEventListener("change",applyCustomDateRange);
 $("branchFilter").addEventListener("change",()=>{state.expanded=null;render();});
 $("search").addEventListener("input",render);$("refresh").addEventListener("click",()=>loadData(true));$("export").addEventListener("click",exportCsv);
 document.querySelector("thead").addEventListener("click",e=>{const th=e.target.closest("th[data-sort]");if(!th)return;const k=th.dataset.sort;if(state.sortKey===k)state.sortDir*=-1;else{state.sortKey=k;state.sortDir=1;}render();});
@@ -459,7 +546,9 @@ $("rows").addEventListener("click",e=>{
   if(e.target.closest("tr.trip-row")){const trip=e.target.closest("tr.trip-row");state.expandedTrip=state.expandedTrip===trip.dataset.trip?null:trip.dataset.trip;render();return;}
   const rider=e.target.closest("tr.rider");if(!rider)return;state.expanded=state.expanded===rider.dataset.rider?null:rider.dataset.rider;state.expandedTrip=null;render();
 });
-loadData();setInterval(loadData,AUTO_REFRESH_MS);setInterval(refreshTargetsOnly,60000);
+loadData();
+setInterval(loadData,AUTO_REFRESH_MS);
+setInterval(()=>refreshScheduledTargets(false),TARGETS_REFRESH_MS);
 </script>
 </body>
 </html>
