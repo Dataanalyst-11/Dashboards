@@ -238,11 +238,19 @@ function dateTime(value){
 function loadTargets(){
   try{
     const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
-    return Array.isArray(parsed)?parsed.filter(t=>t && t.id && t.date && t.branch && t.riderName && Number.isInteger(t.scheduledTrips)):[];
-  }catch(_){return [];}
+    if(!Array.isArray(parsed)) return [];
+    const byRiderBranch=new Map();
+    for(const t of parsed){
+      if(!t || !t.branch || !t.riderName || !Number.isInteger(t.scheduledTrips) || t.scheduledTrips<0) continue;
+      const id=[norm(t.branch),norm(t.riderName)].join("|");
+      // Convert old date-based records into one fixed target per rider and branch.
+      byRiderBranch.set(id,{id,branch:text(t.branch),riderName:text(t.riderName),scheduledTrips:t.scheduledTrips});
+    }
+    return [...byRiderBranch.values()];
+  }catch(_){return []}
 }
 function selectedDate(){return $("reportDate").value||todayEAT();}
-function selectedTargets(){return state.targets.filter(t=>t.date===selectedDate());}
+function selectedTargets(){return state.targets;}
 function showMessage(message,isError=false){const el=$("message");el.textContent=message;el.className="message"+(isError?" error":"");el.style.display=message?"block":"none";}
 function buildRows(){
   const date=selectedDate(), rows=new Map();
@@ -265,7 +273,7 @@ function buildRows(){
   }
 
   // /pharma/list supplies rider, vehicle, branch, dispatch and invoice/customer detail.
-  // The selected date is evaluated in EAT, midnight through 23:59:59.999 EAT.
+  // The selected date filters actual dispatches only; scheduled targets are fixed by rider and branch.
   for(const order of state.orders){
     if(order.isDeleted===true) continue;
     const rider=riderName(order), branch=branchName(order), dispatched=dispatchTime(order);
@@ -298,7 +306,7 @@ function buildRows(){
   }
   return [...rows.values()].map(row=>{
     if(row.scheduled===null){
-      const target=state.targets.find(t=>t.date===date && norm(t.branch)===norm(row.branch) && norm(t.riderName)===norm(row.name));
+      const target=state.targets.find(t=>norm(t.branch)===norm(row.branch) && norm(t.riderName)===norm(row.name));
       if(target)row.scheduled=target.scheduledTrips;
     }
     const deviation=row.scheduled===null?null:row.actual-row.scheduled;
