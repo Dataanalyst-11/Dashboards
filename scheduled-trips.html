@@ -33,7 +33,7 @@ footer{text-align:center;color:#738093;font-size:11px;padding:18px;border-top:1p
 </style>
 </head>
 <body>
-<header><div><h1>Scheduled Trips Management</h1><div class="sub">Maintain fixed rider trip targets by branch</div></div><a href="Riders-Dashboard">← Back to Rider Performance</a></header>
+<header><div><h1>Scheduled Trips Management</h1><div class="sub">Maintain fixed rider trip targets by branch</div></div><a href="index.html">← Back to Rider Performance</a></header>
 <main>
 <div id="message" class="message" role="status"></div>
 <section class="panel">
@@ -94,7 +94,7 @@ function load(){
   return [...map.values()];
  }catch(e){return []}
 }
-function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));$("saveStatus").textContent=`${records.length} schedule entry/entries saved in this browser.`;return true}catch(e){message("Could not save schedules in browser storage. Export a backup before continuing.",true);return false}}
+function persist(){try{const payload=JSON.stringify(records);localStorage.setItem(STORAGE_KEY,payload);const saved=localStorage.getItem(STORAGE_KEY);if(saved!==payload)throw new Error("Browser storage verification failed.");$("saveStatus").textContent=`${records.length} schedule entry/entries saved in this browser.`;return true}catch(e){message(`Could not save schedules: ${e.message||e}. The import was not confirmed. Check browser storage permissions or available storage space.`,true);return false}}
 function message(s,error=false){$("message").textContent=s;$("message").className="message"+(error?" error":"");$("message").style.display=s?"block":"none"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function resetForm(){editingId=null;$("scheduleForm").reset();$("formTitle").textContent="Add a fixed rider target";$("saveBtn").textContent="Save target";$("cancelBtn").hidden=true}
@@ -114,16 +114,24 @@ function csvCell(v){return `"${String(v??"").replace(/"/g,'""')}"`}
 function download(name,content,type){const blob=new Blob(["\uFEFF"+content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function template(){download("scheduled-trips-template.csv","Branch,Rider Name,Scheduled Trips\r\n","text/csv;charset=utf-8")}
 function csvParse(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(quoted){if(c==='"'&&n==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===","){row.push(cell);cell=""}else if(c==="\n"){row.push(cell.replace(/\r$/,""));if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell.replace(/\r$/,""));if(row.some(v=>v.trim()))rows.push(row);return rows}
-async function previewFile(file){pendingRows=[];$("uploadBtn").disabled=true;$("preview").style.display="none";if(!file)return;
-try{const rows=csvParse(await file.text());if(rows.length<2)throw new Error("CSV contains headers but no data rows.");const headers=rows[0].map(x=>norm(x));const find=(...names)=>headers.findIndex(h=>names.includes(h));
+async function previewFile(file){pendingRows=[];$("uploadBtn").disabled=true;$("preview").style.display="none";if(!file){$("fileStatus").textContent="No file selected.";return;}$("fileStatus").textContent=`Reading ${file.name}…`;message("");
+try{const rows=csvParse(await file.text());if(rows.length)rows[0][0]=String(rows[0][0]??"").replace(/^\uFEFF/,"");if(rows.length<2)throw new Error("CSV contains headers but no data rows.");const headers=rows[0].map(x=>norm(String(x??"").replace(/^\uFEFF/,"")));const find=(...names)=>headers.findIndex(h=>names.includes(h));
 const ix={branch:find("branch"),rider:find("rider name","rider","driver name"),trips:find("scheduled trips","scheduled trips target","trips")};
 if(Object.values(ix).some(i=>i<0))throw new Error("Required headers: Branch, Rider Name, Scheduled Trips. Any old Date column is ignored.");
-pendingRows=rows.slice(1).map((r,i)=>{const branch=txt(r[ix.branch]),riderName=txt(r[ix.rider]),raw=txt(r[ix.trips]),n=Number(raw);let error="Ready";if(!branch||!riderName||raw===""||!Number.isInteger(n)||n<0)error="Invalid / missing field";return {line:i+2,branch,riderName,scheduledTrips:n,valid:error==="Ready",error}});
+pendingRows=rows.slice(1).map((r,i)=>{const branch=txt(r[ix.branch]),riderName=txt(r[ix.rider]),raw=txt(r[ix.trips]),n=Number(raw);let error="Ready";if(!branch)error="Branch is blank";else if(!riderName)error="Rider Name is blank";else if(raw==="")error="Scheduled Trips is blank";else if(!Number.isInteger(n)||n<0)error="Scheduled Trips must be a whole number ≥ 0";return {line:i+2,branch,riderName,scheduledTrips:n,valid:error==="Ready",error}});
 $("previewRows").innerHTML=pendingRows.map(r=>`<tr><td>${r.line}</td><td>${esc(r.branch||"—")}</td><td>${esc(r.riderName||"—")}</td><td>${Number.isFinite(r.scheduledTrips)?r.scheduledTrips:"—"}</td><td style="color:${r.valid?"#70e0ad":"#ff9a9a"}">${r.error}</td></tr>`).join("");
-const valid=pendingRows.filter(r=>r.valid).length;$("previewSummary").textContent=`${valid} valid row(s), ${pendingRows.length-valid} invalid row(s). Duplicate branch/rider rows update the same fixed target.`;$("preview").style.display="block";$("uploadBtn").disabled=!valid;$("clearPreview").hidden=false;$("fileStatus").textContent=file.name;
-}catch(e){message("Could not read CSV: "+e.message,true);$("fileStatus").textContent="CSV validation failed."}}
-function importCsv(){const good=pendingRows.filter(r=>r.valid);if(!good.length)return;let added=0,updated=0;for(const r of good){const id=makeId(r.branch,r.riderName),idx=records.findIndex(x=>x.id===id),obj={id,branch:r.branch,riderName:r.riderName,scheduledTrips:r.scheduledTrips};if(idx>=0){records[idx]=obj;updated++}else{records.push(obj);added++}}
-if(persist()){render();message(`CSV import complete: ${added} added, ${updated} updated, ${pendingRows.length-good.length} invalid row(s) skipped.`);pendingRows=[];$("csvFile").value="";$("uploadBtn").disabled=true;$("preview").style.display="none";$("clearPreview").hidden=true;$("fileStatus").textContent="No file selected."}}
+const valid=pendingRows.filter(r=>r.valid).length,invalid=pendingRows.length-valid;$("previewSummary").textContent=`File read successfully: ${file.name}. ${pendingRows.length} data row(s) found · ${valid} valid · ${invalid} invalid. Invalid rows will be skipped. Duplicate branch/rider rows update the same fixed target.`;$("preview").style.display="block";$("uploadBtn").disabled=!valid;$("clearPreview").hidden=false;$("fileStatus").textContent=file.name;
+}catch(e){message("CSV NOT IMPORTED. "+e.message+" Check the template headers: Branch, Rider Name, Scheduled Trips.",true);$("fileStatus").textContent="CSV validation failed — see error above.";$("preview").style.display="none"}}
+function importCsv(){
+ const good=pendingRows.filter(r=>r.valid),invalid=pendingRows.length-good.length;
+ if(!good.length){message("CSV NOT IMPORTED: there are no valid data rows. Correct the errors shown in the preview and select the file again.",true);return}
+ const previous=records.map(r=>({...r}));let added=0,updated=0;
+ for(const r of good){const id=makeId(r.branch,r.riderName),idx=records.findIndex(x=>x.id===id),obj={id,branch:r.branch,riderName:r.riderName,scheduledTrips:r.scheduledTrips};if(idx>=0){records[idx]=obj;updated++}else{records.push(obj);added++}}
+ if(persist()){
+  render();message(`IMPORT SUCCESSFUL ✓\nFile: ${$("csvFile").files[0]?.name||"Selected CSV"}\nRows processed: ${good.length}\nNew targets added: ${added}\nExisting targets updated: ${updated}\nInvalid rows skipped: ${invalid}\nSaved targets now in this browser: ${records.length}.`);
+  pendingRows=[];$("csvFile").value="";$("uploadBtn").disabled=true;$("preview").style.display="none";$("clearPreview").hidden=true;$("fileStatus").textContent=`Import successful — ${good.length} rows saved.`;
+ }else{records=previous;render();$("fileStatus").textContent="Import failed — no changes saved."}
+}
 function exportCsv(){const lines=[["Branch","Rider Name","Scheduled Trips"],...records.map(r=>[r.branch,r.riderName,r.scheduledTrips])];download("scheduled-trips.csv",lines.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8")}
 function backup(){download("scheduled-trips-backup.json",JSON.stringify(records,null,2),"application/json")}
 async function restore(file){if(!file)return;try{const arr=JSON.parse(await file.text());if(!Array.isArray(arr))throw Error("Backup must be a JSON array.");const map=new Map();for(const x of arr){if(!x||typeof x.branch!=="string"||typeof x.riderName!=="string"||!Number.isInteger(x.scheduledTrips)||x.scheduledTrips<0)continue;const id=makeId(x.branch,x.riderName);map.set(id,{id,branch:txt(x.branch),riderName:txt(x.riderName),scheduledTrips:x.scheduledTrips})}const valid=[...map.values()];if(!confirm(`Replace current fixed targets with ${valid.length} valid rider/branch entries?`))return;records=valid;if(persist()){render();message(`Restored ${valid.length} fixed targets. Any legacy dates were ignored.`)}}catch(e){message("Could not restore backup: "+e.message,true)}finally{$("backupFile").value=""}}
