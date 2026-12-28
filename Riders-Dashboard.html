@@ -457,24 +457,26 @@ async function loadData(force=false){
   const cacheKey=riderCacheKey();
   let cache=null;
 
-  try{
-    // Paint cached data first. The user sees the dashboard without waiting for the API.
-    cache=await readOrderCache(cacheKey);
-    if(controller.signal.aborted) return;
-    if(cache && Array.isArray(cache.orders)){
-      state.orders=cache.orders;
-      refreshView();
-      state.lastUpdated=new Date(cache.savedAt);
-      $("updated").textContent=`Showing saved data from ${dateTime(state.lastUpdated.toISOString())}`;
-      if(Date.now()-cache.savedAt<CACHE_TTL_MS && !force){
-        showMessage(targetsRefreshFailed
-          ? "Showing recently cached dispatch data. Scheduled targets could not be refreshed from the central server; previously loaded targets have been retained."
-          : "Showing recently cached data. It will refresh automatically when the cache expires.",
-          targetsRefreshFailed
-        );
-        return;
-      }
+
+try {
+  // Paint cached data first. The user sees the dashboard without waiting for the API.
+  cache = await readOrderCache(cacheKey);
+
+  if (controller.signal.aborted) return;
+
+  if (cache && Array.isArray(cache.orders)) {
+    state.orders = cache.orders;
+    refreshView();
+
+    state.lastUpdated = new Date(cache.savedAt);
+
+    $("updated").textContent =
+      `Showing saved data from ${dateTime(state.lastUpdated.toISOString())}`;
+
+    if (Date.now() - cache.savedAt < CACHE_TTL_MS && !force) {
+      return;
     }
+  }
 
     const freshOrders=await fetchRiderData(controller.signal);
     if(controller.signal.aborted) return;
