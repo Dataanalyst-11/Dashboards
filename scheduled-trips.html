@@ -13,7 +13,7 @@ a,.link{color:var(--gold2);text-decoration:none;font-weight:750}a:hover{text-dec
 main{padding:24px clamp(12px,3vw,36px) 40px;max-width:1500px;margin:auto}
 .panel{background:linear-gradient(145deg,#151e29,#111720);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:18px;box-shadow:0 14px 35px #0003}
 .panel p,.hint{font-size:12px;color:var(--muted);margin:5px 0 14px}
-.form-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;align-items:end}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px;align-items:end}
 .field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;color:var(--gold2);font-weight:800;letter-spacing:.04em}
 input,select{width:100%;min-width:0;padding:10px 12px;border:1px solid #364252;border-radius:8px;background:#151e29;color:#f5f6f8;font:inherit;outline:none}
 input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c9a64b22}
@@ -33,15 +33,14 @@ footer{text-align:center;color:#738093;font-size:11px;padding:18px;border-top:1p
 </style>
 </head>
 <body>
-<header><div><h1>Scheduled Trips Management</h1><div class="sub">Maintain rider trip targets by date and branch</div></div><a href="index.html">← Back to Rider Performance</a></header>
+<header><div><h1>Scheduled Trips Management</h1><div class="sub">Maintain fixed rider trip targets by branch</div></div><a href="index.html">← Back to Rider Performance</a></header>
 <main>
 <div id="message" class="message" role="status"></div>
 <section class="panel">
-<h2 id="formTitle">Add a scheduled trip entry</h2>
-<p>Add one rider directly or edit an existing schedule. Entries are shared with the dashboard when both HTML files are opened from the same browser and website origin.</p>
+<h2 id="formTitle">Add a fixed rider target</h2>
+<p>Set one fixed trip target for each rider and branch. The target remains unchanged when you select a different reporting date on the performance dashboard.</p><p class="hint">Entries are shared with the dashboard when both HTML files are opened from the same browser and website origin.</p>
 <form id="scheduleForm">
 <div class="form-grid">
-<div class="field"><label for="date">SCHEDULED DATE</label><input id="date" type="date" required></div>
 <div class="field"><label for="branch">BRANCH</label><input id="branch" list="branchOptions" placeholder="e.g. Nairobi" required><datalist id="branchOptions"></datalist></div>
 <div class="field"><label for="rider">RIDER NAME</label><input id="rider" list="riderOptions" placeholder="Rider full name" required><datalist id="riderOptions"></datalist></div>
 <div class="field"><label for="trips">SCHEDULED TRIPS</label><input id="trips" type="number" min="0" step="1" placeholder="e.g. 5" required></div>
@@ -52,7 +51,7 @@ footer{text-align:center;color:#738093;font-size:11px;padding:18px;border-top:1p
 
 <section class="panel">
 <h2>CSV schedule upload</h2>
-<p>Download the template, fill it in Excel, save as CSV UTF-8, then upload it here. Required columns: <b>Date, Branch, Rider Name, Scheduled Trips</b>. Existing entries with the same date, branch and rider are updated; new entries are added.</p>
+<p>Download the template, fill it in Excel, save as CSV UTF-8, then upload it here. Required columns: <b>Branch, Rider Name, Scheduled Trips</b>. Each rider has one fixed target per branch, regardless of reporting date.</p>
 <div class="actions">
 <button type="button" class="primary" id="templateBtn">Download CSV template</button>
 <input class="file-input" type="file" id="csvFile" accept=".csv,text/csv">
@@ -62,16 +61,16 @@ footer{text-align:center;color:#738093;font-size:11px;padding:18px;border-top:1p
 <div class="small" id="fileStatus">No file selected.</div>
 <div class="preview" id="preview">
 <h2>Upload preview</h2><div class="small" id="previewSummary"></div>
-<div class="table-shell"><table><thead><tr><th>Row</th><th>Date</th><th>Branch</th><th>Rider</th><th>Scheduled Trips</th><th>Validation</th></tr></thead><tbody id="previewRows"></tbody></table></div>
+<div class="table-shell"><table><thead><tr><th>Row</th><th>Branch</th><th>Rider</th><th>Scheduled Trips</th><th>Validation</th></tr></thead><tbody id="previewRows"></tbody></table></div>
 </div>
 </section>
 
 <section class="panel">
 <div class="toolbar" style="justify-content:space-between;margin-top:0">
 <div><h2>Saved schedules</h2><div class="small" id="recordCount">0 schedule entries</div></div>
-<div class="actions" style="margin-top:0"><input id="filter" type="search" placeholder="Search date, branch or rider"><button type="button" id="exportBtn">Export schedules CSV</button><button type="button" id="backupBtn">Backup JSON</button><button type="button" id="restoreBtn">Restore JSON</button><input type="file" id="backupFile" accept=".json,application/json" hidden></div>
+<div class="actions" style="margin-top:0"><input id="filter" type="search" placeholder="Search branch or rider"><button type="button" id="exportBtn">Export schedules CSV</button><button type="button" id="backupBtn">Backup JSON</button><button type="button" id="restoreBtn">Restore JSON</button><input type="file" id="backupFile" accept=".json,application/json" hidden></div>
 </div>
-<div class="table-shell"><table><thead><tr><th>Date</th><th>Branch</th><th>Rider</th><th>Scheduled Trips</th><th>Actions</th></tr></thead><tbody id="scheduleRows"></tbody></table></div>
+<div class="table-shell"><table><thead><tr><th>Branch</th><th>Rider</th><th>Scheduled Trips</th><th>Actions</th></tr></thead><tbody id="scheduleRows"></tbody></table></div>
 </section>
 </main>
 <footer>PHILMED · Scheduled Trips Management · MIS.DPT</footer>
@@ -81,49 +80,58 @@ const STORAGE_KEY="riderDispatchScheduledTargets.v2";
 const $=id=>document.getElementById(id);
 const txt=v=>String(v??"").trim();
 const norm=v=>txt(v).toLocaleLowerCase().replace(/\s+/g," ");
-const makeId=(date,branch,rider)=>[date,norm(branch),norm(rider)].join("|");
+const makeId=(branch,rider)=>[norm(branch),norm(rider)].join("|");
+let migrationCount=0;
 let records=load(),editingId=null,pendingRows=[];
-function load(){try{const a=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&x.date&&x.branch&&x.riderName&&Number.isInteger(x.scheduledTrips)):[]}catch(e){return []}}
+function load(){
+ try{
+  const a=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(!Array.isArray(a))return [];
+  const map=new Map();
+  for(const x of a){if(!x||!x.branch||!x.riderName||!Number.isInteger(x.scheduledTrips)||x.scheduledTrips<0)continue;
+   const id=makeId(x.branch,x.riderName);if(map.has(id))migrationCount++;
+   map.set(id,{id,branch:txt(x.branch),riderName:txt(x.riderName),scheduledTrips:x.scheduledTrips});
+  }
+  return [...map.values()];
+ }catch(e){return []}
+}
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));$("saveStatus").textContent=`${records.length} schedule entry/entries saved in this browser.`;return true}catch(e){message("Could not save schedules in browser storage. Export a backup before continuing.",true);return false}}
 function message(s,error=false){$("message").textContent=s;$("message").className="message"+(error?" error":"");$("message").style.display=s?"block":"none"}
-function today(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function resetForm(){editingId=null;$("scheduleForm").reset();$("date").value=today();$("formTitle").textContent="Add a scheduled trip entry";$("saveBtn").textContent="Save schedule";$("cancelBtn").hidden=true}
-function save(e){e.preventDefault();const date=$("date").value,branch=txt($("branch").value),riderName=txt($("rider").value),raw=$("trips").value,n=Number(raw);
-if(!date||!branch||!riderName||raw===""||!Number.isInteger(n)||n<0){message("Enter a valid date, branch, rider and whole number of scheduled trips (zero or more).",true);return}
-const id=makeId(date,branch,riderName),entry={id,date,branch,riderName,scheduledTrips:n};
+function resetForm(){editingId=null;$("scheduleForm").reset();$("formTitle").textContent="Add a fixed rider target";$("saveBtn").textContent="Save target";$("cancelBtn").hidden=true}
+function save(e){e.preventDefault();const branch=txt($("branch").value),riderName=txt($("rider").value),raw=$("trips").value,n=Number(raw);
+if(!branch||!riderName||raw===""||!Number.isInteger(n)||n<0){message("Enter a branch, rider and whole number of scheduled trips (zero or more).",true);return}
+const id=makeId(branch,riderName),entry={id,branch,riderName,scheduledTrips:n};
 records=records.filter(x=>x.id!==id&&(!editingId||x.id!==editingId));records.push(entry);
-if(!persist())return;resetForm();render();message(`Saved ${n} scheduled trip(s) for ${riderName} · ${branch} · ${date}.`)}
-function edit(id){const r=records.find(x=>x.id===id);if(!r)return;editingId=id;$("date").value=r.date;$("branch").value=r.branch;$("rider").value=r.riderName;$("trips").value=r.scheduledTrips;$("formTitle").textContent="Edit scheduled trip entry";$("saveBtn").textContent="Update schedule";$("cancelBtn").hidden=false;window.scrollTo({top:0,behavior:"smooth"})}
-function del(id){const r=records.find(x=>x.id===id);if(!r||!confirm(`Delete schedule for ${r.riderName} · ${r.branch} · ${r.date}?`))return;records=records.filter(x=>x.id!==id);persist();render();message("Schedule entry deleted.")}
-function render(){const q=norm($("filter").value);const list=records.filter(r=>!q||norm([r.date,r.branch,r.riderName].join(" ")).includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||a.branch.localeCompare(b.branch)||a.riderName.localeCompare(b.riderName));
+if(!persist())return;resetForm();render();message(`Saved fixed target of ${n} trip(s) for ${riderName} · ${branch}.`)}
+function edit(id){const r=records.find(x=>x.id===id);if(!r)return;editingId=id;$("branch").value=r.branch;$("rider").value=r.riderName;$("trips").value=r.scheduledTrips;$("formTitle").textContent="Edit fixed rider target";$("saveBtn").textContent="Update target";$("cancelBtn").hidden=false;window.scrollTo({top:0,behavior:"smooth"})}
+function del(id){const r=records.find(x=>x.id===id);if(!r||!confirm(`Delete fixed target for ${r.riderName} · ${r.branch}?`))return;records=records.filter(x=>x.id!==id);persist();render();message("Schedule entry deleted.")}
+function render(){const q=norm($("filter").value);const list=records.filter(r=>!q||norm([r.branch,r.riderName].join(" ")).includes(q)).sort((a,b)=>a.branch.localeCompare(b.branch)||a.riderName.localeCompare(b.riderName));
 $("recordCount").textContent=`${list.length} displayed · ${records.length} total schedule entries`;
-$("scheduleRows").innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.branch)}</td><td>${esc(r.riderName)}</td><td>${r.scheduledTrips}</td><td><button data-edit="${esc(r.id)}">Edit</button> <button class="danger" data-delete="${esc(r.id)}">Delete</button></td></tr>`).join(""):'<tr><td colspan="5" class="small">No schedule entries found.</td></tr>';
+$("scheduleRows").innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.branch)}</td><td>${esc(r.riderName)}</td><td>${r.scheduledTrips}</td><td><button data-edit="${esc(r.id)}">Edit</button> <button class="danger" data-delete="${esc(r.id)}">Delete</button></td></tr>`).join(""):'<tr><td colspan="4" class="small">No schedule entries found.</td></tr>';
 const branches=[...new Set(records.map(r=>r.branch))].sort(),riders=[...new Set(records.map(r=>r.riderName))].sort();
 $("branchOptions").innerHTML=branches.map(x=>`<option value="${esc(x)}"></option>`).join("");$("riderOptions").innerHTML=riders.map(x=>`<option value="${esc(x)}"></option>`).join("")}
 function csvCell(v){return `"${String(v??"").replace(/"/g,'""')}"`}
 function download(name,content,type){const blob=new Blob(["\uFEFF"+content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function template(){download("scheduled-trips-template.csv","Date,Branch,Rider Name,Scheduled Trips\r\n","text/csv;charset=utf-8")}
+function template(){download("scheduled-trips-template.csv","Branch,Rider Name,Scheduled Trips\r\n","text/csv;charset=utf-8")}
 function csvParse(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(quoted){if(c==='"'&&n==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===","){row.push(cell);cell=""}else if(c==="\n"){row.push(cell.replace(/\r$/,""));if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell.replace(/\r$/,""));if(row.some(v=>v.trim()))rows.push(row);return rows}
-function parseDate(v){const s=txt(v);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);if(m)return `${m[3]}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`;return ""}
 async function previewFile(file){pendingRows=[];$("uploadBtn").disabled=true;$("preview").style.display="none";if(!file)return;
 try{const rows=csvParse(await file.text());if(rows.length<2)throw new Error("CSV contains headers but no data rows.");const headers=rows[0].map(x=>norm(x));const find=(...names)=>headers.findIndex(h=>names.includes(h));
-const ix={date:find("date","scheduled date"),branch:find("branch"),rider:find("rider name","rider","driver name"),trips:find("scheduled trips","scheduled trips target","trips")};
-if(Object.values(ix).some(i=>i<0))throw new Error("Required headers: Date, Branch, Rider Name, Scheduled Trips.");
-pendingRows=rows.slice(1).map((r,i)=>{const date=parseDate(r[ix.date]),branch=txt(r[ix.branch]),riderName=txt(r[ix.rider]),raw=txt(r[ix.trips]),n=Number(raw);let error="Ready";if(!date||!branch||!riderName||raw===""||!Number.isInteger(n)||n<0)error="Invalid / missing field";return {line:i+2,date,branch,riderName,scheduledTrips:n,valid:error==="Ready",error}}); 
-$("previewRows").innerHTML=pendingRows.map(r=>`<tr><td>${r.line}</td><td>${esc(r.date||"—")}</td><td>${esc(r.branch||"—")}</td><td>${esc(r.riderName||"—")}</td><td>${Number.isFinite(r.scheduledTrips)?r.scheduledTrips:"—"}</td><td style="color:${r.valid?"#70e0ad":"#ff9a9a"}">${r.error}</td></tr>`).join("");
-const valid=pendingRows.filter(r=>r.valid).length;$("previewSummary").textContent=`${valid} valid row(s), ${pendingRows.length-valid} invalid row(s). Invalid rows will be skipped.`;$("preview").style.display="block";$("uploadBtn").disabled=!valid;$("clearPreview").hidden=false;$("fileStatus").textContent=file.name;
+const ix={branch:find("branch"),rider:find("rider name","rider","driver name"),trips:find("scheduled trips","scheduled trips target","trips")};
+if(Object.values(ix).some(i=>i<0))throw new Error("Required headers: Branch, Rider Name, Scheduled Trips. Any old Date column is ignored.");
+pendingRows=rows.slice(1).map((r,i)=>{const branch=txt(r[ix.branch]),riderName=txt(r[ix.rider]),raw=txt(r[ix.trips]),n=Number(raw);let error="Ready";if(!branch||!riderName||raw===""||!Number.isInteger(n)||n<0)error="Invalid / missing field";return {line:i+2,branch,riderName,scheduledTrips:n,valid:error==="Ready",error}});
+$("previewRows").innerHTML=pendingRows.map(r=>`<tr><td>${r.line}</td><td>${esc(r.branch||"—")}</td><td>${esc(r.riderName||"—")}</td><td>${Number.isFinite(r.scheduledTrips)?r.scheduledTrips:"—"}</td><td style="color:${r.valid?"#70e0ad":"#ff9a9a"}">${r.error}</td></tr>`).join("");
+const valid=pendingRows.filter(r=>r.valid).length;$("previewSummary").textContent=`${valid} valid row(s), ${pendingRows.length-valid} invalid row(s). Duplicate branch/rider rows update the same fixed target.`;$("preview").style.display="block";$("uploadBtn").disabled=!valid;$("clearPreview").hidden=false;$("fileStatus").textContent=file.name;
 }catch(e){message("Could not read CSV: "+e.message,true);$("fileStatus").textContent="CSV validation failed."}}
-function importCsv(){const good=pendingRows.filter(r=>r.valid);if(!good.length)return;let added=0,updated=0;for(const r of good){const id=makeId(r.date,r.branch,r.riderName),idx=records.findIndex(x=>x.id===id),obj={id,date:r.date,branch:r.branch,riderName:r.riderName,scheduledTrips:r.scheduledTrips};if(idx>=0){records[idx]=obj;updated++}else{records.push(obj);added++}}
+function importCsv(){const good=pendingRows.filter(r=>r.valid);if(!good.length)return;let added=0,updated=0;for(const r of good){const id=makeId(r.branch,r.riderName),idx=records.findIndex(x=>x.id===id),obj={id,branch:r.branch,riderName:r.riderName,scheduledTrips:r.scheduledTrips};if(idx>=0){records[idx]=obj;updated++}else{records.push(obj);added++}}
 if(persist()){render();message(`CSV import complete: ${added} added, ${updated} updated, ${pendingRows.length-good.length} invalid row(s) skipped.`);pendingRows=[];$("csvFile").value="";$("uploadBtn").disabled=true;$("preview").style.display="none";$("clearPreview").hidden=true;$("fileStatus").textContent="No file selected."}}
-function exportCsv(){const lines=[["Date","Branch","Rider Name","Scheduled Trips"],...records.map(r=>[r.date,r.branch,r.riderName,r.scheduledTrips])];download("scheduled-trips.csv",lines.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8")}
+function exportCsv(){const lines=[["Branch","Rider Name","Scheduled Trips"],...records.map(r=>[r.branch,r.riderName,r.scheduledTrips])];download("scheduled-trips.csv",lines.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8")}
 function backup(){download("scheduled-trips-backup.json",JSON.stringify(records,null,2),"application/json")}
-async function restore(file){if(!file)return;try{const arr=JSON.parse(await file.text());if(!Array.isArray(arr))throw Error("Backup must be a JSON array.");const valid=arr.filter(x=>x&&typeof x.date==="string"&&typeof x.branch==="string"&&typeof x.riderName==="string"&&Number.isInteger(x.scheduledTrips)&&x.scheduledTrips>=0).map(x=>({...x,id:makeId(x.date,x.branch,x.riderName)}));if(!confirm(`Replace current schedules with ${valid.length} valid entries?`))return;records=valid;if(persist()){render();message(`Restored ${valid.length} schedule entries.`)}}catch(e){message("Could not restore backup: "+e.message,true)}finally{$("backupFile").value=""}}
+async function restore(file){if(!file)return;try{const arr=JSON.parse(await file.text());if(!Array.isArray(arr))throw Error("Backup must be a JSON array.");const map=new Map();for(const x of arr){if(!x||typeof x.branch!=="string"||typeof x.riderName!=="string"||!Number.isInteger(x.scheduledTrips)||x.scheduledTrips<0)continue;const id=makeId(x.branch,x.riderName);map.set(id,{id,branch:txt(x.branch),riderName:txt(x.riderName),scheduledTrips:x.scheduledTrips})}const valid=[...map.values()];if(!confirm(`Replace current fixed targets with ${valid.length} valid rider/branch entries?`))return;records=valid;if(persist()){render();message(`Restored ${valid.length} fixed targets. Any legacy dates were ignored.`)}}catch(e){message("Could not restore backup: "+e.message,true)}finally{$("backupFile").value=""}}
 $("scheduleForm").addEventListener("submit",save);$("cancelBtn").addEventListener("click",resetForm);$("filter").addEventListener("input",render);
 $("scheduleRows").addEventListener("click",e=>{const a=e.target.closest("[data-edit]"),b=e.target.closest("[data-delete]");if(a)edit(a.dataset.edit);if(b)del(b.dataset.delete)});
 $("templateBtn").addEventListener("click",template);$("csvFile").addEventListener("change",e=>previewFile(e.target.files[0]));$("uploadBtn").addEventListener("click",importCsv);
 $("clearPreview").addEventListener("click",()=>{pendingRows=[];$("csvFile").value="";$("preview").style.display="none";$("uploadBtn").disabled=true;$("clearPreview").hidden=true;$("fileStatus").textContent="No file selected."});
 $("exportBtn").addEventListener("click",exportCsv);$("backupBtn").addEventListener("click",backup);$("restoreBtn").addEventListener("click",()=>$("backupFile").click());$("backupFile").addEventListener("change",e=>restore(e.target.files[0]));
-$("date").value=today();render();
+render();if(migrationCount){persist();message(`Converted legacy date-based schedules into fixed targets. ${migrationCount} duplicate dated entr${migrationCount===1?"y was":"ies were"} consolidated; the last saved target for each rider/branch was retained.`)}
 </script>
 </body></html>
