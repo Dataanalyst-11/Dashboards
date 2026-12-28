@@ -474,7 +474,6 @@ async function loadData(force=false){
         );
         return;
       }
-      showMessage("Showing saved data while the latest records are retrieved…");
     }
 
     const freshOrders=await fetchRiderData(controller.signal);
