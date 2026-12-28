@@ -438,7 +438,6 @@ async function loadData(force=false){
       state.lastUpdated=new Date(cache.savedAt);
       $("updated").textContent=`Showing saved data from ${dateTime(state.lastUpdated.toISOString())}`;
       if(Date.now()-cache.savedAt<CACHE_TTL_MS && !force){
-        showMessage("Showing recently cached data. It will refresh automatically when the cache expires.");
         return;
       }
       showMessage("Showing saved data while the latest records are retrieved…");
