@@ -38,15 +38,22 @@ tbody tr.rider{cursor:pointer}tbody tr.rider:hover{background:#ffffff08}tbody tr
 .empty{text-align:center;color:var(--muted);padding:42px 15px}
 .message{margin:0 0 14px;padding:11px 14px;border-radius:8px;background:#403319;color:#f0ce7a;display:none;white-space:pre-wrap;border:1px solid #806a36}
 .error{background:#401e24;color:#ffaaaa;border-color:#78343d}.meta{font-size:12px;color:var(--muted)}
-footer{text-align:center;color:#9aacc3;font-size:11px;padding:18px;border-top:1px solid #304765}
-@media(max-width:650px){header{align-items:flex-start}.filter{width:100%;align-items:flex-start}.filter select,.filter input{width:100%}.filter label{align-self:center}.tools{width:100%}.tools input{width:100%}.detail{padding:12px}.table-shell{max-height:70vh}}
+footer{text-align:center;color:#9aacc3;font-size:11px;font-weight:400;padding:20px 18px;border-top:1px solid #304765;letter-spacing:normal}
+.footer-credit{font-size:12px;font-weight:800;letter-spacing:.025em;margin-bottom:5px}
+.footer-brand,.footer-time{color:var(--gold2);font-weight:900}
+.footer-note{font-size:11px;font-weight:400;color:#9aacc3;line-height:1.5}
+@media(max-width:650px){header{align-items:flex-start}.filter{width:100%;align-items:flex-start}.filter select,.filter input{width:100%}.filter label{align-self:center}.custom-dates{display:grid;grid-template-columns:auto 1fr;width:100%;align-items:center}.custom-dates[hidden]{display:none}.tools{width:100%}.tools input{width:100%}.detail{padding:12px}.table-shell{max-height:70vh}footer{display:flex;flex-direction:column;gap:4px}}
 </style>
 </head>
 <body>
 <header>
   <div><h1>Rider Dispatch Performance</h1><div class="sub">Dispatch performance by rider and branch</div></div>
   <div class="filter">
-    <div class="date-filter"><label for="reportDate">DATE</label><input id="reportDate" type="date"></div>
+    <div class="date-filter"><label for="datePreset">DATE</label><select id="datePreset"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="custom">Custom Range</option></select></div>
+    <div class="date-filter custom-dates" id="customDates" hidden>
+      <label for="dateFrom">FROM</label><input id="dateFrom" type="date">
+      <label for="dateTo">TO</label><input id="dateTo" type="date">
+    </div>
     <label for="branchFilter">BRANCH</label><select id="branchFilter"><option value="">All Branches</option></select>
     <a class="nav-link" href="scheduled-trips.html">Scheduled Trips Management ↗</a>
   </div>
@@ -66,9 +73,8 @@ footer{text-align:center;color:#9aacc3;font-size:11px;padding:18px;border-top:1p
       <tbody id="rows"><tr><td colspan="7" class="empty">Loading dispatched orders…</td></tr></tbody>
     </table>
   </div>
-  <div class="meta" style="margin-top:12px">Actual trips are calculated from dispatched records in the live order list. Click a rider to see that rider’s dispatched order records, dispatch times, invoice numbers and customers. Times are shown in East Africa Time (EAT).</div>
 </main>
-<footer>·Designed and Managed by MIS.DPT· <span id="updated">Not yet refreshed</span></footer>
+<footer><div class="footer-credit">Designed and Managed by <span class="footer-brand">MIS.DPT·</span> <span id="updated" class="footer-time">Not yet refreshed</span></div><div class="footer-note">Actual trips are calculated from dispatched records in the live order list. Click a rider to see that rider’s dispatched order records, dispatch times, invoice numbers and customers. Times are shown in East Africa Time (EAT).</div></footer>
 <script>
   window.API_CONFIG = {
     API_URL: "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/"
@@ -124,7 +130,26 @@ function formatFetchDate(date){
   const dd=String(date.getUTCDate()).padStart(2,"0");
   return `${yyyy}-${mm}-${dd}`;
 }
+function getSelectedRange(){
+  const preset=$("datePreset")?.value||"today";
+  const today=todayEAT();
+  if(preset==="yesterday"){
+    const d=new Date(`${today}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate()-1);
+    const yesterday=formatFetchDate(d);
+    return {startDate:yesterday,endDate:yesterday,label:yesterday};
+  }
+  if(preset==="custom"){
+    const startDate=$("dateFrom").value;
+    const endDate=$("dateTo").value;
+    if(!startDate||!endDate||startDate>endDate) return {startDate:"",endDate:"",label:"Select a valid date range"};
+    return {startDate,endDate,label:startDate===endDate?startDate:`${startDate} to ${endDate}`};
+  }
+  return {startDate:today,endDate:today,label:today};
+}
 function getFetchRange(){
+  const range=getSelectedRange();
+  if(range.startDate&&range.endDate) return {startDate:range.startDate,endDate:range.endDate};
   const endDate=todayEAT();
   const end=new Date(`${endDate}T00:00:00Z`);
   const start=new Date(end);
@@ -249,11 +274,12 @@ function loadTargets(){
     return [...byRiderBranch.values()];
   }catch(_){return []}
 }
-function selectedDate(){return $("reportDate").value||todayEAT();}
+function selectedDate(){return getSelectedRange().label;}
 function selectedTargets(){return state.targets;}
 function showMessage(message,isError=false){const el=$("message");el.textContent=message;el.className="message"+(isError?" error":"");el.style.display=message?"block":"none";}
 function buildRows(){
-  const date=selectedDate(), rows=new Map();
+  const range=getSelectedRange(), rows=new Map();
+  if(!range.startDate||!range.endDate) return [];
   function ensure(name,branch){
     const n=text(name), b=text(branch); if(!n)return null;
     const id=key(n)+"|"+norm(b);
@@ -279,7 +305,8 @@ function buildRows(){
     const rider=riderName(order), branch=branchName(order), dispatched=dispatchTime(order);
     const row=ensure(rider,branch); if(!row)continue;
     const vehicle=vehicleNo(order); if(vehicle)row.vehicles.add(vehicle);
-    if(dispatched && dateKey(dispatched)===date){
+    const dispatchedDate=dispatched?dateKey(dispatched):"";
+    if(dispatchedDate && dispatchedDate>=range.startDate && dispatchedDate<=range.endDate){
       row.orders.push({source:order,dispatchedAt:dispatched,orderNumber:text(first(order,["orderNumber","orderNo","id"]))});
     }
   }
@@ -351,8 +378,11 @@ function renderOrders(row){
   const groups=new Map();
   for(const item of sorted){
     const groupKey=eatMinuteKey(item.dispatchedAt);
-    if(!groups.has(groupKey))groups.set(groupKey,{dispatchedAt:item.dispatchedAt,orders:[]});
-    groups.get(groupKey).orders.push(item);
+    if(!groups.has(groupKey))groups.set(groupKey,{dispatchedAt:item.dispatchedAt,orders:[],tripStatus:""});
+    const group=groups.get(groupKey);
+    group.orders.push(item);
+    const currentTripStatus=first(item.source,["tripStatus"]);
+    if(!group.tripStatus&&currentTripStatus) group.tripStatus=currentTripStatus;
   }
   // Earliest dispatch first, so Trip 1 is the earliest trip.
   const trips=[...groups.values()].sort((a,b)=>new Date(a.dispatchedAt)-new Date(b.dispatchedAt));
@@ -366,15 +396,15 @@ function renderOrders(row){
       const status=first(o,["orderTrackingStatus","status","dispatchStatus","deliveryStatus"]);
       return `<tr><td>${escapeHtml(invoice||"—")}</td><td>${escapeHtml(customer||"—")}</td><td>${escapeHtml(route||"—")}</td><td>${escapeHtml(status||"—")}</td></tr>`;
     }).join("");
-    return `<tr class="trip-row ${open?"selected":""}" data-trip="${escapeHtml(tripId)}"><td>${i+1}</td><td><strong>TRIP ${i+1}</strong></td><td>${escapeHtml(dateTime(trip.dispatchedAt))}</td></tr>`+
-      (open?`<tr class="trip-extra"><td colspan="3"><table class="trip-detail-table"><thead><tr><th>Invoice No</th><th>Customer Name</th><th>Route</th><th>Status</th></tr></thead><tbody>${details}</tbody></table></td></tr>`:"");
+    return `<tr class="trip-row ${open?"selected":""}" data-trip="${escapeHtml(tripId)}"><td>${i+1}</td><td><strong>TRIP ${i+1}</strong></td><td>${escapeHtml(dateTime(trip.dispatchedAt))}</td><td>${escapeHtml(trip.tripStatus||"—")}</td></tr>`+
+      (open?`<tr class="trip-extra"><td colspan="4"><table class="trip-detail-table"><thead><tr><th>Invoice No</th><th>Customer Name</th><th>Route</th><th>Status</th></tr></thead><tbody>${details}</tbody></table></td></tr>`:"");
   }).join("");
-  return `<tr class="detail-row"><td colspan="7"><div class="detail"><div class="detail-head">${row.actual} actual trip(s) identified from the order list · ${trips.length} dispatch-time group(s). Select a trip to view its orders.</div>${trips.length?`<table class="trip-table"><thead><tr><th>#</th><th>Number of Trips</th><th>Dispatched At (EAT)</th></tr></thead><tbody>${html}</tbody></table>`:'<div class="empty">No dispatched trip records found for this rider on this date.</div>'}</div></td></tr>`;
+  return `<tr class="detail-row"><td colspan="7"><div class="detail"><div class="detail-head">${row.actual} actual trip(s) identified from the order list · ${trips.length} dispatch-time group(s). Select a trip to view its orders.</div>${trips.length?`<table class="trip-table"><thead><tr><th>#</th><th>Number of Trips</th><th>Dispatched At (EAT)</th><th>Trip Status</th></tr></thead><tbody>${html}</tbody></table>`:'<div class="empty">No dispatched trip records found for this rider on this date.</div>'}</div></td></tr>`;
 }
 function render(){
   const rows=visibleRows();state.rowsVisible=rows;
   $("rowCount").textContent=`${rows.length} rider${rows.length===1?"":"s"} · ${selectedDate()}`;
-  if(!rows.length){$("rows").innerHTML='<tr><td colspan="7" class="empty">No riders or scheduled targets found for this date and branch.</td></tr>';return;}
+  if(!rows.length){$("rows").innerHTML='<tr><td colspan="7" class="empty">No riders or scheduled targets found for this date range and branch.</td></tr>';return;}
   let html="";
   for(const r of rows){
     const open=state.expanded===r.id,perf=r.performance===null?"—":`${r.performance.toFixed(1)}%`;
@@ -443,20 +473,37 @@ async function loadData(force=false){
 
 function exportCsv(){
   const rows=visibleRows();
-  const data=[["Date","Branch","Rider Name","Vehicle No","Scheduled Trips-Target","Actual Trips","Deviation","% Performance","Status"],
+  const data=[["Date Range","Branch","Rider Name","Vehicle No","Scheduled Trips-Target","Actual Trips","Deviation","% Performance","Status"],
     ...rows.map(r=>[selectedDate(),r.branch,r.name,r.vehicles.join(" / "),r.scheduled,r.actual,r.deviation,r.performance===null?"":r.performance.toFixed(1)+"%",r.status])];
   const csv=data.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=`rider-dispatch-performance-${selectedDate()}.csv`;
+  a.href=url;a.download=`rider-dispatch-performance-${selectedDate().replace(/[^a-z0-9-]+/gi,"_")}.csv`;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-$("reportDate").value=todayEAT();
+$("datePreset").value="today";
+$("dateFrom").value=todayEAT();
+$("dateTo").value=todayEAT();
+$("customDates").hidden=true;
+$("datePreset").addEventListener("change",()=>{
+  const isCustom=$("datePreset").value==="custom";
+  $("customDates").hidden=!isCustom;
+  state.expanded=null;
+  if(!isCustom) loadData(true);
+});
+function applyCustomDateRange(){
+  const from=$("dateFrom").value,to=$("dateTo").value;
+  if(!from||!to) return;
+  if(from>to){showMessage("The Custom Range start date cannot be later than the end date.",true);return;}
+  state.expanded=null;
+  loadData(true);
+}
+$("dateFrom").addEventListener("change",applyCustomDateRange);
+$("dateTo").addEventListener("change",applyCustomDateRange);
 // If Scheduled Trips Management is open in another tab, sync its saved targets immediately.
 window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){state.targets=loadTargets();refreshView();showMessage("Scheduled rider targets have been updated from Scheduled Trips Management.");}});
-$("reportDate").addEventListener("change",()=>{state.expanded=null;refreshView();});
 $("branchFilter").addEventListener("change",()=>{state.expanded=null;render();});
 $("search").addEventListener("input",render);$("refresh").addEventListener("click",()=>loadData(true));$("export").addEventListener("click",exportCsv);
 document.querySelector("thead").addEventListener("click",e=>{const th=e.target.closest("th[data-sort]");if(!th)return;const k=th.dataset.sort;if(state.sortKey===k)state.sortDir*=-1;else{state.sortKey=k;state.sortDir=1;}render();});
