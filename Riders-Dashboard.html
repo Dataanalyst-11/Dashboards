@@ -387,6 +387,8 @@ function render(){
 function refreshView(){populateFilters();state.rows=buildRows();render();}
 
 async function loadData(force=false){
+  // Re-read fixed rider targets each time so imports/edits in Scheduled Trips Management appear on refresh.
+  state.targets=loadTargets();
   if(currentAbortCtrl) currentAbortCtrl.abort();
   const controller=new AbortController();
   currentAbortCtrl=controller;
@@ -452,6 +454,8 @@ function exportCsv(){
 }
 
 $("reportDate").value=todayEAT();
+// If Scheduled Trips Management is open in another tab, sync its saved targets immediately.
+window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){state.targets=loadTargets();refreshView();showMessage("Scheduled rider targets have been updated from Scheduled Trips Management.");}});
 $("reportDate").addEventListener("change",()=>{state.expanded=null;refreshView();});
 $("branchFilter").addEventListener("change",()=>{state.expanded=null;render();});
 $("search").addEventListener("input",render);$("refresh").addEventListener("click",()=>loadData(true));$("export").addEventListener("click",exportCsv);
