@@ -74,7 +74,7 @@
   </div>
   <div class="reader-timestamp" id="lastUpdated">Awaiting Data...</div>
   <div class="reader-timestamp" id="lastSpoken" style="font-size: 16px; color: #64748b; margin-bottom: 20px; font-weight: 500;">Last Announcement: Never</div>
-  <div class="reader-status">Automated Performance Reader</div>
+  <div class="reader-status">Live Branch Performance Reader</div>
   
   <button id="activateAudioBtn" class="activate-btn" onclick="enableAudio()">🔇 Activate TTS</button>
   <br>
@@ -187,8 +187,8 @@
     "orgbranch-6a589046cd53be440e2444b8": "Mwiki",
     "orgbranch-6a5891b4cd53be440e4edbcb": "Silvergates Rongai",
     "orgbranch-6a58930bcd53be440e78342f": "Nanyuki Chemist",
-    "orgbranch-6aab99c53cab8a51560407fb": "Silvergate Jacaranda",
-    "orgbranch-6908bd9a4397ba1eb00a1783": "Kawangware Retail",
+    "orgbranch-6aab99c53cab8a51560407fb": "Silvergates Jacaranda",
+    "orgbranch-6908bd9a4397ba1eb00a1783": "Kawangware Retail 1",
     "orgbranch-69d903089ca75f00087a0446": "Silvergates Imara",
     "orgbranch-6aab9a513cab8a51560d379c": "Arms Agrovet",
     "orgbranch-6a588df2cd53be440eec1dca": "Mihang'o",
@@ -202,12 +202,9 @@
     "orgbranch-6a588cbdcd53be440ed40590": "Nolimit Healthcare",
     "orgbranch-6908bd8a4397ba1eb009baf2": "Rongai Retail",
     "orgbranch-6a588c18cd53be440ec8a011": "Kawangware Retail 2",
-    "orgbranch-6a74b425a74cd8c01f57e287": "Bei Bora Head Office",
-    "orgbranch-6a74b353a74cd8c01f57e046": "Bei Bora Githurai",
-    "orgbranch-6a74b35fa74cd8c01f57e0c7": "Bei Bora Kitengela",
-    "orgbranch-6a74b34da74cd8c01f57e006": "Bei Bora Thika",
-    "orgbranch-6a74b358a74cd8c01f57e086": "Bei Bora Rongai",
-    "orgbranch-6aa000f3374af26d46f95a9a": "Bei Bora Shoppers"
+   "orgbranch-6aede2bf10ab06791b2c6222" : "Chavakali",
+   "orgbranch-6afd53772e4adf8e7557ac1f" : "Keroka",
+   "orgbranch-6afd538d2e4adf8e7558a39f" : "Lodwar"
   };
 
   const HIGH_VALUE_RETAIL_IDS = new Set(["orgbranch-6a588cbdcd53be440ed40590", "orgbranch-6908be314397ba1eb00cbd10"]);
@@ -251,101 +248,6 @@
     return "";
   }
 
-  // SPECIAL TARGET SCHEDULE — 22, 23 and 24 December 2026.
-  // Double Gifting branches retain a 150% target on their assigned day.
-  const DOUBLE_GIFTING_TODAY = new Set([
-    "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
-    "orgbranch-685001217d3c6f75c8c1d491"  // Meru
-  ]);
-
-  const DOUBLE_GIFTING_WEDNESDAY = new Set([
-    "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
-    "orgbranch-68455bea76bd774c32f031cc", // Kitengela
-    "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
-  ]);
-
-  // These branches have a Double Gifting allocation on either Tuesday or Wednesday.
-  // On Thursday they use the normal 100% target, not the 60% special target.
-  const ANY_DOUBLE_GIFTING_BRANCH = new Set([
-    ...DOUBLE_GIFTING_TODAY,
-    ...DOUBLE_GIFTING_WEDNESDAY
-  ]);
-
-  const TUESDAY_60_PERCENT_BRANCHES = new Set([
-    "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
-    "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
-  ]);
-
-  function isWholesaleBranchId(branchId) {
-    return WHOLESALE_BRANCH_IDS.has(String(branchId || ""));
-  }
-
-  function getTargetMultiplier(dateStr, branchId) {
-    // Double Gifting schedule for 22–24 December 2026.
-    // This dashboard displays today's figures only; no dateSelect control exists.
-    // Double Gifting applies only to wholesale branches and today's records.
-    if (!isWholesaleBranchId(branchId)) return 1;
-
-    const todayStr = formatDate(getToday());
-    if (dateStr !== todayStr) return 1;
-
-    const DOUBLE_GIFTING_SCHEDULE = {
-      "2026-12-22": new Set([
-        "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
-        "orgbranch-685001217d3c6f75c8c1d491"  // Meru
-      ]),
-      "2026-12-23": new Set([
-        "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
-        "orgbranch-68455bea76bd774c32f031cc", // Kitengela
-        "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
-      ])
-    };
-
-    // Thursday 24 December: every other wholesale branch gets Double Gifting.
-    const scheduledBranches = DOUBLE_GIFTING_SCHEDULE[dateStr];
-    if (scheduledBranches && scheduledBranches.has(branchId)) return 1.5;
-
-    if (dateStr === "2026-12-24") {
-      const alreadyScheduled = new Set([
-        "orgbranch-6850015d7d3c6f75c8c1d680", // Tuesday: Kitui Wholesale
-        "orgbranch-685001217d3c6f75c8c1d491", // Tuesday: Meru
-        "orgbranch-684593b176bd774c32f150c6", // Wednesday: Kawangware Wholesale
-        "orgbranch-68455bea76bd774c32f031cc", // Wednesday: Kitengela
-        "orgbranch-685002137d3c6f75c8c1db4f"  // Wednesday: Rongai Wholesale
-      ]);
-
-      if (!alreadyScheduled.has(branchId)) return 1.5;
-    }
-
-    // Retain the existing weekday target-reduction logic outside the
-    // explicitly scheduled Double Gifting dates.
-    const dateObj = new Date(dateStr + "T00:00:00");
-    const dayOfWeek = dateObj.getDay();
-
-    if (dayOfWeek === 1) return 0.7;
-    if (dayOfWeek === 2) {
-      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
-              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.6 : 0.8;
-    }
-    if (dayOfWeek === 3) {
-      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
-              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.8 : 0.6;
-    }
-    if (dayOfWeek === 4) {
-      if (branchId === "orgbranch-68455bea76bd774c32f031cc" ||
-          branchId === "orgbranch-684593b176bd774c32f150c6" ||
-          branchId === "orgbranch-685002137d3c6f75c8c1db4f") return 0.6;
-      return 0.8;
-    }
-    if (dayOfWeek === 5) {
-      if (branchId === "orgbranch-684593b176bd774c32f150c6" ||
-          branchId === "orgbranch-685002137d3c6f75c8c1db4f" ||
-          branchId === "orgbranch-68455bea76bd774c32f031cc") return 0.8;
-      return 0.6;
-    }
-    if (dayOfWeek === 0) return 0.5;
-    return 1.0;
-  }
   let toastTimer = null;
   function showToast(msg, type) {
     const t = document.getElementById("toast");
@@ -420,68 +322,66 @@
 
   function aggregateBranches(startDate, endDate) {
     const daily = new Map();
-    function addDaily(name, date, target, netSales, branchId) {
+
+    function addDaily(name, date, apiTarget, netSales) {
       if (!name || !date) return;
       const key = `${name.toLowerCase().trim()}||${date}`;
-      if (!daily.has(key)) daily.set(key, { name, date, target: 0, netSales: 0, rawTarget: 0 });
+      if (!daily.has(key)) {
+        daily.set(key, { name, date, target: 0, netSales: 0 });
+      }
       const d = daily.get(key);
-      let finalTarget = Number(target) || 0;
-      if (SEMI_WHOLESALE_BRANCH_IDS.has(branchId)) finalTarget = 150000;
-      else if (HIGH_VALUE_RETAIL_IDS.has(branchId)) finalTarget = 80000;
-      else if (RETAIL_BRANCH_IDS.has(branchId)) finalTarget = 50000;
-      else if (BEIBORA_BRANCH_IDS.has(branchId)) finalTarget = Number(target) || 0;
-      else finalTarget = Number(target) * getTargetMultiplier(date, branchId);
-      
-      d.target += finalTarget;
-      d.rawTarget += Number(target) || 0;
+      d.target += Number(apiTarget) || 0;
       d.netSales += Number(netSales) || 0;
     }
 
     for (const row of branchPerfData) {
       const date = getRecordDate(row);
-      if (!isDateInRange(date, startDate, endDate) || !date) continue;
-      const name = String(row.orgBranchName || row.branchName || branchNames[row.orgBranchId] || '').trim();
+      if (!isDateInRange(date, startDate, endDate)) continue;
+      const name = String(row.orgBranchName || row.branchName || branchNames[row.orgBranchId] || "").trim();
       if (!name) continue;
-      addDaily(name, date, getSalesTarget(row), getNetSales(row), row.orgBranchId || getBranchIdByName(name));
+      addDaily(name, date, getSalesTarget(row), getNetSales(row));
     }
 
     const salesDaily = new Map();
     for (const row of allRawData) {
       const date = getRecordDate(row);
-      if (!isDateInRange(date, startDate, endDate) || !date) continue;
+      if (!isDateInRange(date, startDate, endDate)) continue;
       const name = getBranchNameFromSalesRow(row);
       if (!name) continue;
       const key = `${name.toLowerCase().trim()}||${date}`;
-      const branchId = getBranchIdFromRow(row);
-      if (!salesDaily.has(key)) salesDaily.set(key, { name, date, target: getSalesTarget(row), netSales: 0, branchId });
+      if (!salesDaily.has(key)) {
+        salesDaily.set(key, { name, date, target: getSalesTarget(row), netSales: 0 });
+      }
       const d = salesDaily.get(key);
       d.netSales += getNetSales(row);
       if (!d.target) d.target = getSalesTarget(row);
     }
-    for (const [key, d] of salesDaily) {
-      if (!daily.has(key)) addDaily(d.name, d.date, d.target, d.netSales, d.branchId);
+
+    for (const d of salesDaily.values()) {
+      const key = `${d.name.toLowerCase().trim()}||${d.date}`;
+      if (!daily.has(key)) addDaily(d.name, d.date, d.target, d.netSales);
     }
 
     const groups = new Map();
     for (const d of daily.values()) {
       const key = d.name.toLowerCase().trim();
-      if (!groups.has(key)) groups.set(key, { name: d.name, target: 0, netSales: 0, days: 0, hasData: true, rawTarget: 0 });
+      if (!groups.has(key)) {
+        groups.set(key, { name: d.name, target: 0, netSales: 0, days: 0, hasData: true });
+      }
       const g = groups.get(key);
       g.target += d.target;
-      g.rawTarget += d.rawTarget;
       g.netSales += d.netSales;
       g.days += 1;
     }
 
     return [...groups.values()].map(b => ({
       ...b,
-      pct: b.target > 0 ? (b.netSales / b.target) * 100 : 0,
-      rawPct: b.rawTarget > 0 ? (b.netSales / b.rawTarget) * 100 : 0
+      pct: b.target > 0 ? (b.netSales / b.target) * 100 : 0
     }));
   }
 
   async function loadAllData() {
-    if (isLoading) return;
+    if (isLoading) return false;
     const signal = abortPreviousRequests();
     isLoading = true;
 
@@ -495,11 +395,13 @@
       
       const tsEl = document.getElementById("lastUpdated");
       if (tsEl) tsEl.textContent = "Last Updated: " + lastDataFetchAt.toLocaleTimeString();
+      return true;
 
     } catch (err) {
       if (err.name === "AbortError") return;
       console.error(err);
       showToast("Failed to load data: " + err.message, "warn");
+      return false;
     } finally {
       if (!signal.aborted) isLoading = false;
     }
@@ -740,20 +642,28 @@
     if (!('speechSynthesis' in window)) return;
     if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
 
+    // Always refresh from the live APIs before building the announcement.
+    const refreshed = await loadAllData();
+    if (!refreshed) {
+      showToast("Announcement cancelled: live data could not be refreshed.", "warn");
+      return;
+    }
+
     const branches = window.currentRenderedBranches || [];
     const withData = branches.filter(b => b.hasData);
     if (!withData.length) return;
 
     const customAnnouncementOrder = [
-     "Nakuru", "Embu", "Mombasa Wholesale", "Philmed Eldoret","Lodwar",
-      "Philmed Malindi", "Kisii","Migori","Keroka","Kericho", "Karatina",
-      "Nanyuki", "Meru", "Ol Kalou", "Arms Narok Wholesale",
-      "Kakamega","Chavakali", "Philton"
-    ];
+          "Nakuru", "Embu", "Mombasa Wholesale", "Philmed Eldoret", "Lodwar",
+          "Philmed Malindi", "Kisii", "Migori", "Keroka", "Kericho", "Karatina",
+          "Nanyuki", "Meru", "Ol Kalou", "Arms Narok Wholesale",
+          "Kakamega", "Chavakali", "Philton"
+        ];
 
-    let text = `Branch Sales Alert. `;
+    let text = `Branch Performance Update. `;
     let announcedAny = false;
 
+    // Preserve this reader's original branch arrangement exactly.
     for (const branchName of customAnnouncementOrder) {
       const b = withData.find(x => x.name === branchName);
       if (b) {
@@ -762,18 +672,10 @@
         text += `${speakName}. `;
         text += `${formatPctForSpeech(b.pct)} percent. `;
 
-        const isSpecialDay = b.rawTarget > 0 && b.target !== b.rawTarget;
-        const specialDeficit = b.target - b.netSales;
-
-        if (isSpecialDay) {
-          if (specialDeficit > 0) text += `Deficit on special target: ${speakCurrency(specialDeficit)}. `;
-          else if (specialDeficit < 0) text += `Surplus on special target: ${speakCurrency(Math.abs(specialDeficit))}. `;
-          else text += `Deficit on special target: zero shillings. `;
-        } else {
-          if (specialDeficit > 0) text += `Deficit: ${speakCurrency(specialDeficit)}. `;
-          else if (specialDeficit < 0) text += `Surplus: ${speakCurrency(Math.abs(specialDeficit))}. `;
-          else text += `Deficit: zero shillings. `;
-        }
+        const actualDeficit = b.target - b.netSales;
+        if (actualDeficit > 0) text += `Deficit: ${speakCurrency(actualDeficit)}. `;
+        else if (actualDeficit < 0) text += `Surplus: ${speakCurrency(Math.abs(actualDeficit))}. `;
+        else text += `Target achieved exactly. `;
         text += " ";
       }
     }
