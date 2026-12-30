@@ -142,8 +142,8 @@
   .view-toggle button.active { background: #ba9305; color: #020617; }
   .view-toggle button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  #telesalesView, #branchView, #individualView { flex: 1; display: flex; flex-direction: column; }
-  #branchView, #individualView { display: none; }
+  #telesalesView, #branchView { flex: 1; display: flex; flex-direction: column; }
+  #branchView { display: none; }
 
   .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 24px 32px 0; }
   .branch-summary-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; padding: 24px 32px 0; }
@@ -235,16 +235,6 @@
   #telesalesView th:nth-child(6), #telesalesView td:nth-child(6) { width: 14%; text-align: right; }
   #telesalesView th:nth-child(7), #telesalesView td:nth-child(7) { width: 14%; text-align: right; }
   #telesalesView th:nth-child(8), #telesalesView td:nth-child(8) { width: 13%; text-align: center; }
-
-  #individualView th:nth-child(1), #individualView td:nth-child(1) { width: 40px; text-align: center; }
-  #individualView th:nth-child(2), #individualView td:nth-child(2) { width: 16%; }
-  #individualView th:nth-child(3), #individualView td:nth-child(3) { width: 12%; }
-  #individualView th:nth-child(4), #individualView td:nth-child(4) { width: 12%; text-align: right; }
-  #individualView th:nth-child(5), #individualView td:nth-child(5) { width: 8%; text-align: center; }
-  #individualView th:nth-child(6), #individualView td:nth-child(6) { width: 10%; text-align: center; }
-  #individualView th:nth-child(7), #individualView td:nth-child(7) { width: 12%; text-align: right; }
-  #individualView th:nth-child(8), #individualView td:nth-child(8) { width: 12%; text-align: right; }
-  #individualView th:nth-child(9), #individualView td:nth-child(9) { width: 18%; text-align: right; }
 
   td { padding: 13px 20px; border-bottom: 1px solid #1e293b; vertical-align: middle; color: #cbd5e1; }
   tbody tr { transition: background 0.15s; }
@@ -360,10 +350,6 @@
     #telesalesView th:nth-child(7), #telesalesView td:nth-child(7) { width: 22%; text-align: center; }
     .value-cell { text-align: center; }
     .deficit-cell { text-align: center; }
-
-    #individualView th:nth-child(4), #individualView td:nth-child(4) { display: none; } 
-    #individualView th:nth-child(5), #individualView td:nth-child(5) { display: none; } 
-    #individualView th:nth-child(8), #individualView td:nth-child(8) { display: none; } 
   }
 
   @media (max-width: 600px) {
@@ -389,9 +375,6 @@
     #telesalesView th:nth-child(2), #telesalesView td:nth-child(2) { width: 40%; }
     #telesalesView th:nth-child(4), #telesalesView td:nth-child(4) { width: 22%; }
     #telesalesView th:nth-child(5), #telesalesView td:nth-child(5) { width: 20%; }
-
-    #individualView th:nth-child(3), #individualView td:nth-child(3) { display: none; } 
-    #individualView th:nth-child(6), #individualView td:nth-child(6) { display: none; } 
     .custom-date-range.visible { max-width: 100%; flex-direction: column; border-radius: 10px; }
     .date-range-group + .date-range-group { border-left: none; border-top: 1px solid #334155; }
     .date-range-input-wrap input[type="date"] { width: 100%; }
@@ -447,7 +430,6 @@
     <div class="view-toggle">
       <button id="btnTelesales" class="active" onclick="switchView('telesales')">Telesales</button>
       <button id="btnBranches" onclick="switchView('branches')">Branches</button>
-      <button id="btnIndividual" onclick="switchView('individual')">Individual</button>
     </div>
     <div class="filter-select branch-selector" id="branchSelectorWrap">
       <select id="branchSelect">
@@ -479,7 +461,7 @@
   <div class="branch-perf-section">
     <div class="branch-perf-card">
       <div class="branch-perf-info">
-        <div class="label">Branch Performance on Special Target</div>
+        <div class="label">Branch Performance Against Actual Target</div>
         <div class="value" id="branchPerfValue">—</div>
         <div class="detail" id="branchPerfDetail">loading...</div>
       </div>
@@ -536,7 +518,7 @@
 <div id="branchView">
   <div class="branch-summary-row">
     <div class="stat-card">
-      <div class="stat-label">Special Targets Performance</div>
+      <div class="stat-label">Actual Target Performance</div>
       <div class="stat-value" id="bsOverallPct">—</div>
       <div class="stat-sub" id="bsOverallPctSub">aggregated all branches</div>
     </div>
@@ -551,9 +533,9 @@
       <div class="stat-sub" id="bsOnTrackSub">at 80% or above</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Actual Score (Raw)</div>
+      <div class="stat-label">Actual Target Achievement</div>
       <div class="stat-value" id="bsRawPerf">—</div>
-      <div class="stat-sub" id="bsRawPerfSub">against base targets</div>
+      <div class="stat-sub" id="bsRawPerfSub">against actual API targets</div>
     </div>
   </div>
 
@@ -578,61 +560,6 @@
   </div>
 </div>
 
-<div id="individualView">
-  <div class="stats-row">
-    <div class="stat-card">
-      <div class="stat-label">Total Active Telesales</div>
-      <div class="stat-value" id="indActive">—</div>
-      <div class="stat-sub" id="indActiveSub">with recorded sales</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Total Calculated Target</div>
-      <div class="stat-value" id="indTarget">—</div>
-      <div class="stat-sub" id="indTargetSub">distributed raw target</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Total Deficit</div>
-      <div class="stat-value" id="indDeficit">—</div>
-      <div class="stat-sub" id="indDeficitSub">vs calculated target</div>
-    </div>
-  </div>
-
-  <div class="table-section">
-    <div class="table-header">
-      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
-        <span class="table-title">Individual Performance Ranking</span>
-        <span class="table-count" id="indTableCount">0 people</span>
-        <span class="sort-hint" id="indSortHint">Click column headers to sort</span>
-      </div>
-      <input type="text" class="search-box" id="indSearchBox" placeholder="Search by name or branch...">
-    </div>
-    <div class="table-wrap" id="indTableWrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th class="sortable" data-sort="name">Telesale Name <span class="sort-icon">▲</span></th>
-            <th class="sortable" data-sort="branch">Branch <span class="sort-icon">▲</span></th>
-            <th class="sortable" data-sort="histSales" style="text-align:right;">Last Month Sales <span class="sort-icon">▲</span></th>
-            <th class="sortable" data-sort="ratio" style="text-align:center;">Ratio <span class="sort-icon">▲</span></th>
-            <th class="sortable active-sort sort-desc" data-sort="score" style="text-align:center;">Achievement % <span class="sort-icon">▲</span></th>
-            <th class="sortable" data-sort="value" style="text-align:right;">Today's Sales <span class="sort-icon">▲</span></th>
-            <th class="sortable" data-sort="calculatedTarget" style="text-align:right;">Calc. Target <span class="sort-icon">▲</span></th>
-            <th class="sortable" data-sort="deficit" style="text-align:right;">Deficit <span class="sort-icon">▲</span></th>
-          </tr>
-        </thead>
-        <tbody id="indTableBody">
-          <tr class="loading-row">
-            <td colspan="9">
-              <span class="loading-spinner"></span>
-              Loading individual data...
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
 
 <footer>
   Last updated: <span class="highlight" id="lastUpdated">—</span> &nbsp;|&nbsp;
@@ -653,7 +580,6 @@
   const DATA_LOOKBACK_DAYS = 365;
 
   let currentSort = { key: "score", dir: "desc" };
-  let indCurrentSort = { key: "score", dir: "desc" };
   let currentView = "telesales";
   let isLoading = false;
   let currentAbortCtrl = null;
@@ -662,8 +588,6 @@
   let branchPerfData = [];
   let filteredData = [];
   let displayedData = [];
-  let indFilteredData = [];
-  let indDisplayedData = [];
   let lastDataFetchAt = null;
   let currentDaysInRange = 0;
 
@@ -896,215 +820,7 @@
     return "";
   }
 
-  /* ── Special Target Multiplier Logic ─────────────────────── */
-  const ID_KAWANGWARE = "orgbranch-684593b176bd774c32f150c6";
-  const ID_RONGAI = "orgbranch-685002137d3c6f75c8c1db4f";
-  const ID_KITENGEELA = "orgbranch-68455bea76bd774c32f031cc";
-  const ID_KITUI = "orgbranch-6850015d7d3c6f75c8c1d680";
-
-  // Helper: true only for wholesale branches (i.e. NOT semi-wholesale, retail, or high-value retail).
-  function isWholesaleBranchId(branchId) {
-    return !SEMI_WHOLESALE_BRANCH_IDS.has(branchId) && !HIGH_VALUE_RETAIL_IDS.has(branchId) && !RETAIL_BRANCH_IDS.has(branchId);
-  }
-
-  function getTargetMultiplier(dateStr, branchId) {
-    // Double Gifting schedule for 22–24 December 2026.
-    // This replaces all previous last-weekday-of-month Double Gifting rules.
-    // Double Gifting applies only to wholesale branches and only when the
-    // dashboard is displaying today's data.
-    if (!isWholesaleBranchId(branchId)) return 1;
-
-    const dateSelectVal = document.getElementById("dateSelect").value;
-    const todayStr = formatDate(getToday());
-    if (dateSelectVal !== "today" || dateStr !== todayStr) return 1;
-
-    const DOUBLE_GIFTING_SCHEDULE = {
-      "2026-12-22": new Set([
-        "orgbranch-6850015d7d3c6f75c8c1d680", // Kitui Wholesale
-        "orgbranch-685001217d3c6f75c8c1d491"  // Meru
-      ]),
-      "2026-12-23": new Set([
-        "orgbranch-684593b176bd774c32f150c6", // Kawangware Wholesale
-        "orgbranch-68455bea76bd774c32f031cc", // Kitengela
-        "orgbranch-685002137d3c6f75c8c1db4f"  // Rongai Wholesale
-      ])
-    };
-
-    // Thursday 24 December: every other wholesale branch gets Double Gifting.
-    const scheduledBranches = DOUBLE_GIFTING_SCHEDULE[dateStr];
-    if (scheduledBranches && scheduledBranches.has(branchId)) return 1.5;
-
-    if (dateStr === "2026-12-24") {
-      const alreadyScheduled = new Set([
-        "orgbranch-6850015d7d3c6f75c8c1d680", // Tuesday: Kitui Wholesale
-        "orgbranch-685001217d3c6f75c8c1d491", // Tuesday: Meru
-        "orgbranch-684593b176bd774c32f150c6", // Wednesday: Kawangware Wholesale
-        "orgbranch-68455bea76bd774c32f031cc", // Wednesday: Kitengela
-        "orgbranch-685002137d3c6f75c8c1db4f"  // Wednesday: Rongai Wholesale
-      ]);
-
-      if (!alreadyScheduled.has(branchId)) return 1.5;
-    }
-
-    // Retain the existing weekday target-reduction logic outside the
-    // explicitly scheduled Double Gifting dates.
-    const dateObj = new Date(dateStr + "T00:00:00");
-    const dayOfWeek = dateObj.getDay();
-
-    if (dayOfWeek === 1) return 0.7;
-    if (dayOfWeek === 2) {
-      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
-              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.6 : 0.8;
-    }
-    if (dayOfWeek === 3) {
-      return (branchId === "orgbranch-684593b176bd774c32f150c6" ||
-              branchId === "orgbranch-685002137d3c6f75c8c1db4f") ? 0.8 : 0.6;
-    }
-    if (dayOfWeek === 4) {
-      if (branchId === "orgbranch-68455bea76bd774c32f031cc" ||
-          branchId === "orgbranch-684593b176bd774c32f150c6" ||
-          branchId === "orgbranch-685002137d3c6f75c8c1db4f") return 0.6;
-      return 0.8;
-    }
-    if (dayOfWeek === 5) {
-      if (branchId === "orgbranch-684593b176bd774c32f150c6" ||
-          branchId === "orgbranch-685002137d3c6f75c8c1db4f" ||
-          branchId === "orgbranch-68455bea76bd774c32f031cc") return 0.8;
-      return 0.6;
-    }
-    if (dayOfWeek === 0) return 0.5;
-    return 1.0;
-  }
-
-  /* ── Week 1 Incentive Target Calculation ─────────────────── */
-  let week1IncrementCache = null;
-
-  function getWeek1Range() {
-    const today = getToday();
-    const year = today.getFullYear();
-    const month = today.getMonth();
-    const start = new Date(year, month, 4);
-    const end = new Date(year, month, 9);
-    return { startDate: formatDate(start), endDate: formatDate(end) };
-  }
-
-  function isCurrentWeek(dateStr) {
-    if (!dateStr) return false;
-    const today = getToday();
-    const dayOfWeek = today.getDay();
-    const thisSunday = new Date(today);
-    thisSunday.setDate(today.getDate() - dayOfWeek);
-    thisSunday.setHours(0, 0, 0, 0);
-    const thisSaturday = new Date(thisSunday);
-    thisSaturday.setDate(thisSunday.getDate() + 6);
-    thisSaturday.setHours(23, 59, 59, 999);
-    const dateObj = new Date(dateStr + "T00:00:00");
-    return dateObj >= thisSunday && dateObj <= thisSaturday;
-  }
-
-  function calculateWeek1Increments() {
-    if (week1IncrementCache !== null) return week1IncrementCache;
-
-    const w1Range = getWeek1Range();
-    const branchStats = new Map();
-
-    for (const row of branchPerfData) {
-      const date = getRecordDate(row);
-      if (!isDateInRange(date, w1Range.startDate, w1Range.endDate)) continue;
-      const name = String(row.orgBranchName || row.branchName || branchNames[row.orgBranchId] || '').trim();
-      if (!name) continue;
-      const branchId = row.orgBranchId || getBranchIdByName(name);
-      // Non-wholesale branches use the raw API target — no set-target overrides.
-      let target = Number(getSalesTarget(row)) || 0;
-      const netSales = Number(getNetSales(row)) || 0;
-      const key = name.toLowerCase().trim();
-      if (!branchStats.has(key)) branchStats.set(key, { name, totalTarget: 0, totalNetSales: 0, fromBranchPerf: true });
-      const s = branchStats.get(key);
-      s.totalTarget += target;
-      s.totalNetSales += netSales;
-    }
-
-    for (const row of allRawData) {
-      const date = getRecordDate(row);
-      if (!isDateInRange(date, w1Range.startDate, w1Range.endDate)) continue;
-      const name = getBranchNameFromSalesRow(row);
-      if (!name) continue;
-      const key = name.toLowerCase().trim();
-      if (branchStats.has(key) && branchStats.get(key).fromBranchPerf) continue;
-      const branchId = getBranchIdFromRow(row);
-      // Non-wholesale branches use the raw API target — no set-target overrides.
-      let target = Number(getSalesTarget(row)) || 0;
-      const netSales = Number(getNetSales(row)) || 0;
-      if (!branchStats.has(key)) branchStats.set(key, { name, totalTarget: 0, totalNetSales: 0, fromBranchPerf: false });
-      const s = branchStats.get(key);
-      s.totalTarget += target;
-      s.totalNetSales += netSales;
-    }
-
-    const increments = {};
-    for (const [key, s] of branchStats) {
-      if (s.totalTarget <= 0) continue;
-      const avgPct = (s.totalNetSales / s.totalTarget) * 100;
-      let increment;
-      if (avgPct >= 50) increment = 0.10;
-      else if (avgPct >= 40) increment = 0.15;
-      else increment = 0.20;
-      const additionalTarget = s.totalTarget * increment;
-      const adjustedTarget = s.totalNetSales + additionalTarget;
-      const newDailyTarget = adjustedTarget / 6;
-      increments[key] = { increment, incrementPct: avgPct, week1TotalTarget: s.totalTarget, week1TotalNetSales: s.totalNetSales, week1AvgPct: avgPct, newDailyTarget, hasData: true };
-    }
-    week1IncrementCache = increments;
-    return increments;
-  }
-
-  function getNewDailyTarget(name, branchId, originalApiTarget) {
-    const increments = calculateWeek1Increments();
-    const key = String(name || "").toLowerCase().trim();
-    const incData = increments[key];
-    if (incData && incData.hasData) return incData.newDailyTarget;
-    // Non-wholesale branches use the raw API target — no set-target overrides.
-    return Number(originalApiTarget) || 0;
-  }
-
-  function getIncrementInfo(name) {
-    const increments = calculateWeek1Increments();
-    const key = String(name || "").toLowerCase().trim();
-    return increments[key] || null;
-  }
-
-  function getCumulativeTargetInfo(branchName, requiredTarget) {
-    const today = new Date();
-    const todayKey = formatDate(today);
-    const weekStart = new Date(today);
-    weekStart.setHours(0, 0, 0, 0);
-    weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-
-    const normalizedName = String(branchName || "").trim().toLowerCase();
-    const branchId = String(getBranchIdByName(branchName) || "");
-    const dailySalesFor = (dateKey) => {
-      const matchesBranch = row => {
-        const rowId = String(row.orgBranchId || row.branchId || "");
-        const rowName = String(row.orgBranchName || row.branchName || branchNames[rowId] || getBranchNameFromSalesRow(row) || "").trim().toLowerCase();
-        return (branchId && rowId && rowId === branchId) || rowName === normalizedName;
-      };
-      const performanceRows = branchPerfData.filter(row => getRecordDate(row) === dateKey && matchesBranch(row));
-      if (performanceRows.length) return performanceRows.reduce((sum, row) => sum + (Number(getNetSales(row)) || 0), 0);
-      return allRawData.filter(row => getRecordDate(row) === dateKey && matchesBranch(row)).reduce((sum, row) => sum + (Number(getNetSales(row)) || 0), 0);
-    };
-
-    let outstanding = 0;
-    const cursor = new Date(weekStart);
-    while (formatDate(cursor) < todayKey) {
-      const actual = dailySalesFor(formatDate(cursor));
-      outstanding = Math.max(0, outstanding + (Number(requiredTarget) || 0) - actual);
-      cursor.setDate(cursor.getDate() + 1);
-    }
-    const todaySales = dailySalesFor(todayKey);
-    const cumulativeTarget = (Number(requiredTarget) || 0) + outstanding;
-    return { cumulativeTarget, todaySales, stillNeeded: Math.max(0, cumulativeTarget - todaySales), achieved: todaySales >= cumulativeTarget };
-  }
-
+  /* ── Actual API performance metrics ─────────────────────── */
   function getTodayBranchApiMetrics(branchName) {
     const today = formatDate(getToday());
     const normalizedName = String(branchName || "").trim().toLowerCase();
@@ -1233,35 +949,26 @@
 
   function aggregateBranches(startDate, endDate) {
     const daily = new Map();
-    function addDaily(name, date, originalApiTarget, netSales, branchId) {
+
+    function addDaily(name, date, apiTarget, netSales) {
       if (!name || !date) return;
       const key = `${name.toLowerCase().trim()}||${date}`;
-      if (!daily.has(key)) daily.set(key, { name, date, originalApiTarget: 0, baseTarget: 0, effectiveTarget: 0, netSales: 0 });
-      const d = daily.get(key);
-      const useNewTarget = isCurrentWeek(date);
-      const newDailyTarget = getNewDailyTarget(name, branchId, originalApiTarget);
-      const multiplier = getTargetMultiplier(date, branchId);
-      d.originalApiTarget += Number(originalApiTarget) || 0;
-      // All branches use the raw API target as the base.  Wholesale branches
-      // additionally apply the special-day multiplier (getTargetMultiplier
-      // returns 1 for non-wholesale branches, so their effective target is
-      // exactly the raw API target).
-      if (useNewTarget) {
-        d.baseTarget += newDailyTarget;
-        d.effectiveTarget += (Number(originalApiTarget) || 0) * multiplier;
-      } else {
-        d.baseTarget += Number(originalApiTarget) || 0;
-        d.effectiveTarget += (Number(originalApiTarget) || 0) * multiplier;
+      if (!daily.has(key)) {
+        daily.set(key, { name, date, target: 0, netSales: 0 });
       }
+      const d = daily.get(key);
+      d.target += Number(apiTarget) || 0;
       d.netSales += Number(netSales) || 0;
     }
+
     for (const row of branchPerfData) {
       const date = getRecordDate(row);
       if (!isDateInRange(date, startDate, endDate)) continue;
-      const name = String(row.orgBranchName || row.branchName || branchNames[row.orgBranchId] || '').trim();
+      const name = String(row.orgBranchName || row.branchName || branchNames[row.orgBranchId] || "").trim();
       if (!name) continue;
-      addDaily(name, date, getSalesTarget(row), getNetSales(row), row.orgBranchId || getBranchIdByName(name));
+      addDaily(name, date, getSalesTarget(row), getNetSales(row));
     }
+
     const salesDaily = new Map();
     for (const row of allRawData) {
       const date = getRecordDate(row);
@@ -1269,184 +976,35 @@
       const name = getBranchNameFromSalesRow(row);
       if (!name) continue;
       const key = `${name.toLowerCase().trim()}||${date}`;
-      const branchId = getBranchIdFromRow(row);
-      if (!salesDaily.has(key)) salesDaily.set(key, { name, date, originalApiTarget: getSalesTarget(row), netSales: 0, branchId });
+      if (!salesDaily.has(key)) {
+        salesDaily.set(key, { name, date, target: getSalesTarget(row), netSales: 0 });
+      }
       const d = salesDaily.get(key);
       d.netSales += getNetSales(row);
-      if (!d.originalApiTarget) d.originalApiTarget = getSalesTarget(row);
+      if (!d.target) d.target = getSalesTarget(row);
     }
-    for (const [key, d] of salesDaily) { if (!daily.has(key)) addDaily(d.name, d.date, d.originalApiTarget, d.netSales, d.branchId); }
+
+    for (const d of salesDaily.values()) {
+      const key = `${d.name.toLowerCase().trim()}||${d.date}`;
+      if (!daily.has(key)) addDaily(d.name, d.date, d.target, d.netSales);
+    }
+
     const groups = new Map();
     for (const d of daily.values()) {
       const key = d.name.toLowerCase().trim();
-      if (!groups.has(key)) groups.set(key, { name: d.name, originalApiTarget: 0, baseTarget: 0, effectiveTarget: 0, netSales: 0, days: 0, hasData: true });
+      if (!groups.has(key)) {
+        groups.set(key, { name: d.name, target: 0, netSales: 0, days: 0, hasData: true });
+      }
       const g = groups.get(key);
-      g.originalApiTarget += d.originalApiTarget; g.baseTarget += d.baseTarget; g.effectiveTarget += d.effectiveTarget; g.netSales += d.netSales; g.days += 1;
-    }
-    return [...groups.values()].map(b => ({ ...b, pct: b.effectiveTarget > 0 ? (b.netSales / b.effectiveTarget) * 100 : 0, rawPct: b.baseTarget > 0 ? (b.netSales / b.baseTarget) * 100 : 0 }));
-  }
-
-  /* ── Individual Ratio-Based Aggregation ─────────────────── */
-  /*
-   * Rules implemented per spec:
-   *  1. "Last month sales" = each telesale's total net sales over the FULL
-   *     previous calendar month (1st -> last day), never a rolling window.
-   *  2. "Ratio" = telesale's last-month sales / branch's last-month TOTAL
-   *     sales, where the branch total is computed across EVERY telesale who
-   *     sold in that branch last month (not just currently active ones).
-   *     This makes the ratio STATIC — it does not change when the date or
-   *     branch filter changes.
-   *  3. "Calc. Target" = ratio * branch raw target for the currently
-   *     selected period, with a HARD MINIMUM of KES 100,000 — any value
-   *     below 100K is overwritten to 100K.
-   *  4. "Achievement %" = current period sales / calc. target * 100.
-   *  5. "Deficit" = calc. target - current period sales.
-   *  This function is ONLY used by the Individual tab — Telesales and
-   *  Branches tabs remain untouched.
-   */
-  const INDIVIDUAL_MIN_TARGET = 100000; // KES 100K hard floor on calc. target
-
-  function aggregateIndividuals(startDate, endDate, selectedBranchId) {
-    const today = getToday();
-    // Dynamically calculate the first and last day of the previous calendar month
-    const firstDayCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    const lastDayPrevMonth = new Date(firstDayCurrentMonth);
-    lastDayPrevMonth.setDate(lastDayPrevMonth.getDate() - 1);
-    const firstDayPrevMonth = new Date(lastDayPrevMonth.getFullYear(), lastDayPrevMonth.getMonth(), 1);
-
-    const w30Start = formatDate(firstDayPrevMonth);
-    const w30End = formatDate(lastDayPrevMonth);
-
-    /* -- Step 1: STATIC ratio source -----------------------------------
-     * Walk every raw sales row inside last month and accumulate:
-     *   - per-telesale last-month sales  (lastMonthPersonSales)
-     *   - per-branch last-month TOTAL   (lastMonthBranchTotals)
-     * The branch total deliberately includes telesales who are NOT active
-     * in the current period, so John's 10% contribution stays 10% even if
-     * some of last month's telesales are idle today.  This is what makes
-     * the ratio static.
-     */
-    const lastMonthBranchTotals = new Map(); // branchKey(lower) -> total sales
-    const lastMonthPersonSales  = new Map();  // "name||branch"(lower) -> sales
-
-    for (const row of allRawData) {
-      const rowDate = getRecordDate(row);
-      if (!isDateInRange(rowDate, w30Start, w30End)) continue;
-      const branchName = getBranchNameFromSalesRow(row);
-      const name = String(row.salesPersonName || row.salespersonName || row.salesPerson || row.name || "").trim();
-      if (!name) continue;
-      const rowNetSales = getNetSales(row);
-      if (rowNetSales <= 0) continue;
-      const bKey = branchName.toLowerCase().trim();
-      const personKey = `${name.toLowerCase()}||${branchName.toLowerCase()}`;
-      lastMonthBranchTotals.set(bKey, (lastMonthBranchTotals.get(bKey) || 0) + rowNetSales);
-      lastMonthPersonSales.set(personKey, (lastMonthPersonSales.get(personKey) || 0) + rowNetSales);
+      g.target += d.target;
+      g.netSales += d.netSales;
+      g.days += 1;
     }
 
-    /* -- Step 2: Active telesales for the selected date range ----------
-     * These are the people we will actually display in the Individual tab.
-     */
-    const dailyMap = new Map();
-    for (const row of allRawData) {
-      const rowDate = getRecordDate(row);
-      if (!isDateInRange(rowDate, startDate, endDate)) continue;
-      const branchId = getBranchIdFromRow(row);
-      const branchName = getBranchNameFromSalesRow(row);
-      if (selectedBranchId) {
-        const selectedName = branchNames[selectedBranchId] || "";
-        if (branchId && branchId !== selectedBranchId && branchName.toLowerCase() !== selectedName.toLowerCase()) continue;
-        if (!branchId && branchName.toLowerCase() !== selectedName.toLowerCase()) continue;
-      }
-      const name = String(row.salesPersonName || row.salespersonName || row.salesPerson || row.name || "").trim();
-      if (!name) continue;
-      const rowNetSales = getNetSales(row);
-      if (rowNetSales <= 0) continue;
-      const dailyKey = `${name.toLowerCase()}||${branchName.toLowerCase()}||${rowDate}`;
-      if (!dailyMap.has(dailyKey)) dailyMap.set(dailyKey, { salesPersonName: name, branchName, orgBranchId: branchId || getBranchIdByName(branchName), date: rowDate, netValue: 0, orders: 0 });
-      const d = dailyMap.get(dailyKey);
-      d.netValue += rowNetSales; d.orders += getCustomerOrders(row);
-    }
-
-    const personMap = new Map();
-    for (const d of dailyMap.values()) {
-      if (d.netValue <= 0) continue;
-      const personKey = `${d.salesPersonName.toLowerCase()}||${d.branchName.toLowerCase()}`;
-      if (!personMap.has(personKey)) personMap.set(personKey, { salesPersonName: d.salesPersonName, branchName: d.branchName, orgBranchId: d.orgBranchId, netValue: 0, orders: 0, daysWorked: 0, histSales: 0 });
-      const p = personMap.get(personKey);
-      p.netValue += d.netValue; p.orders += d.orders; p.daysWorked += 1;
-    }
-
-    // Attach each active telesale's STATIC last-month sales (0 if they
-    // didn't sell last month).
-    for (const [personKey, histSales] of lastMonthPersonSales.entries()) {
-      if (personMap.has(personKey)) personMap.get(personKey).histSales = histSales;
-    }
-
-    /* -- Step 3: Group active telesales by branch & pull branch raw target */
-    const branches = aggregateBranches(startDate, endDate);
-    const branchMap = new Map(branches.map(b => [b.name.toLowerCase().trim(), b]));
-    const branchGroups = new Map();
-    for (const p of personMap.values()) {
-      const bKey = p.branchName.toLowerCase().trim();
-      if (!branchGroups.has(bKey)) {
-        const bData = branchMap.get(bKey);
-        const branchRawTarget = bData ? bData.originalApiTarget : 0;
-        const branchHistTotal = lastMonthBranchTotals.get(bKey) || 0; // STATIC denominator
-        branchGroups.set(bKey, { branchName: p.branchName, branchRawTarget, branchHistTotal, activeTelesales: [] });
-      }
-      const bg = branchGroups.get(bKey);
-      bg.activeTelesales.push(p);
-    }
-
-    /* -- Step 4: Build the result rows ---------------------------------
-     * For each active telesale:
-     *   ratio       = histSales / branchHistTotal       (STATIC, last month)
-     *   rawTarget   = ratio * branchRawTarget          (the "calculated target")
-     *   finalTarget = max(rawTarget, 100,000)           (100K minimum, overwrites)
-     *   score       = netValue / finalTarget * 100      (achievement %)
-     *   deficit     = finalTarget - netValue
-     */
-    const result = [];
-    for (const bg of branchGroups.values()) {
-      for (const p of bg.activeTelesales) {
-        let ratio = 0;
-        if (bg.branchHistTotal > 0) {
-          // Static ratio from last month — denominator is the FULL branch
-          // last-month total (every telesale who sold in that branch last
-          // month, including those idle in the current period).
-          ratio = p.histSales / bg.branchHistTotal;
-        } else {
-          // No branch sales last month -> fall back to equal split among
-          // currently active telesales.
-          ratio = 1 / bg.activeTelesales.length;
-        }
-
-        const rawCalculatedTarget = ratio * bg.branchRawTarget;
-        let calculatedTarget = rawCalculatedTarget;
-        let minTargetApplied = false;
-        if (calculatedTarget < INDIVIDUAL_MIN_TARGET) {
-          calculatedTarget = INDIVIDUAL_MIN_TARGET; // 100K hard floor — overwrite
-          minTargetApplied = true;
-        }
-
-        const calculatedDeficit = calculatedTarget - p.netValue;
-        result.push({
-          salesPersonName: p.salesPersonName,
-          branchName: p.branchName,
-          netValue: p.netValue,
-          histSales: p.histSales,
-          ratio: ratio * 100,
-          rawCalculatedTarget,
-          calculatedTarget,
-          minTargetApplied,
-          calculatedDeficit,
-          orders: p.orders,
-          days: p.daysWorked,
-          score: calculatedTarget > 0 ? (p.netValue / calculatedTarget) * 100 : 0
-        });
-      }
-    }
-    return result.filter(g => g.netValue > 0);
+    return [...groups.values()].map(b => ({
+      ...b,
+      pct: b.target > 0 ? (b.netSales / b.target) * 100 : 0
+    }));
   }
 
   /* ── Main two-request refresh ───────────────────────────── */
@@ -1461,11 +1019,9 @@
       allRawData = salesData;
       branchPerfData = branchData;
       lastDataFetchAt = new Date();
-      week1IncrementCache = null;
 
       processAndRender();
       if (currentView === "branches") renderBranchView();
-      if (currentView === "individual") processAndRenderIndividual();
 
       document.getElementById("lastUpdated").textContent = lastDataFetchAt.toLocaleTimeString();
     } catch (err) {
@@ -1478,31 +1034,33 @@
   }
 
   function switchView(view) {
-    currentView = view;
+    currentView = view === "branches" ? "branches" : "telesales";
     const tv = document.getElementById("telesalesView");
     const bv = document.getElementById("branchView");
-    const iv = document.getElementById("individualView");
     const bt = document.getElementById("btnTelesales");
     const bb = document.getElementById("btnBranches");
-    const bi = document.getElementById("btnIndividual");
     const bsw = document.getElementById("branchSelectorWrap");
     const ht = document.getElementById("headerTitle");
     const hs = document.getElementById("headerSubtitle");
 
-    tv.style.display = "none"; bv.style.display = "none"; iv.style.display = "none";
-    bt.classList.remove("active"); bb.classList.remove("active"); bi.classList.remove("active");
+    tv.style.display = "none";
+    bv.style.display = "none";
+    bt.classList.remove("active");
+    bb.classList.remove("active");
 
-    if (view === "branches") {
-      bv.style.display = "flex"; bb.classList.add("active"); bsw.style.display = "none";
-      ht.textContent = "Branch Performance Dashboard"; hs.textContent = "All Branches — Real-time Performance Monitoring";
+    if (currentView === "branches") {
+      bv.style.display = "flex";
+      bb.classList.add("active");
+      bsw.style.display = "none";
+      ht.textContent = "Branch Performance Dashboard";
+      hs.textContent = "All Branches — Real-time Performance Monitoring";
       renderBranchView();
-    } else if (view === "individual") {
-      iv.style.display = "flex"; bi.classList.add("active"); bsw.style.display = "";
-      ht.textContent = "Individual Performance Dashboard"; hs.textContent = "Telesales — Ratio-based Target Tracking";
-      processAndRenderIndividual();
     } else {
-      tv.style.display = "flex"; bt.classList.add("active"); bsw.style.display = "";
-      ht.textContent = "Telesales Performance Dashboard"; hs.textContent = "Management Overview — Real-time Sales Tracking";
+      tv.style.display = "flex";
+      bt.classList.add("active");
+      bsw.style.display = "";
+      ht.textContent = "Telesales Performance Dashboard";
+      hs.textContent = "Management Overview — Real-time Sales Tracking";
       processAndRender();
     }
   }
@@ -1531,94 +1089,75 @@
     const byName = new Map(aggregated.map(b => [b.name.toLowerCase().trim(), b]));
     const branchIdsToShow = currentBranchGroup === "retail" ? RETAIL_BRANCH_IDS : currentBranchGroup === "semi" ? SEMI_WHOLESALE_BRANCH_IDS : WHOLESALE_BRANCH_IDS;
     const branches = [];
+
     for (const id in branchNames) {
       if (!branchIdsToShow.has(id)) continue;
       const name = branchNames[id];
       const entry = byName.get(name.toLowerCase().trim());
-      if (entry) branches.push({ name, effectiveTarget: entry.effectiveTarget, baseTarget: entry.baseTarget, originalApiTarget: entry.originalApiTarget, netSales: entry.netSales, pct: entry.pct, rawPct: entry.rawPct, todayApiMetrics: getTodayBranchApiMetrics(name), hasData: true });
-      else branches.push({ name, effectiveTarget: 0, baseTarget: 0, originalApiTarget: 0, netSales: 0, pct: 0, rawPct: 0, todayApiMetrics: getTodayBranchApiMetrics(name), hasData: false });
+      branches.push(entry
+        ? { name, target: entry.target, netSales: entry.netSales, pct: entry.pct, todayApiMetrics: getTodayBranchApiMetrics(name), hasData: true }
+        : { name, target: 0, netSales: 0, pct: 0, todayApiMetrics: getTodayBranchApiMetrics(name), hasData: false });
     }
-    branches.sort((a, b) => { if (a.hasData && !b.hasData) return -1; if (!a.hasData && b.hasData) return 1; if (!a.hasData && !b.hasData) return a.name.localeCompare(b.name); return b.pct - a.pct; });
+
+    branches.sort((a, b) => {
+      if (a.hasData && !b.hasData) return -1;
+      if (!a.hasData && b.hasData) return 1;
+      if (!a.hasData && !b.hasData) return a.name.localeCompare(b.name);
+      return b.pct - a.pct;
+    });
+
     const withData = branches.filter(b => b.hasData);
-    const totalNet = withData.reduce((s, b) => s + b.netSales, 0);
-    const totalEffectiveTarget = withData.reduce((s, b) => s + b.effectiveTarget, 0);
-    const totalOriginalApiTarget = withData.reduce((s, b) => s + b.originalApiTarget, 0);
-    const overallPct = totalEffectiveTarget > 0 ? (totalNet / totalEffectiveTarget) * 100 : 0;
-    const overallRawPct = totalOriginalApiTarget > 0 ? (totalNet / totalOriginalApiTarget) * 100 : 0;
+    const totalNet = withData.reduce((sum, b) => sum + b.netSales, 0);
+    const totalTarget = withData.reduce((sum, b) => sum + b.target, 0);
+    const overallPct = totalTarget > 0 ? (totalNet / totalTarget) * 100 : 0;
     const onTrack = withData.filter(b => b.pct >= 80).length;
     const overallClass = overallPct >= 80 ? "perf-high" : overallPct >= 50 ? "perf-medium" : "perf-low";
     const groupLabel = currentBranchGroup === "retail" ? "Retail" : currentBranchGroup === "semi" ? "Semi Wholesale" : "Wholesale";
+
     document.getElementById("bsOverallPct").textContent = overallPct.toFixed(1) + "%";
     document.getElementById("bsOverallPct").className = "stat-value " + overallClass;
     document.getElementById("bsOverallPctSub").textContent = `aggregated ${groupLabel.toLowerCase()} branches`;
     document.getElementById("bsTotalSales").textContent = "KES " + formatCurrency(totalNet);
-    document.getElementById("bsTotalSalesSub").textContent = `across ${groupLabel.toLowerCase()} branches`;
+    document.getElementById("bsTotalSalesSub").textContent = "against actual API targets";
     document.getElementById("bsOnTrack").textContent = onTrack;
     document.getElementById("bsOnTrackSub").textContent = `of ${withData.length} ${groupLabel.toLowerCase()} branches at 80%+`;
-    const rawPerfClass = overallRawPct >= 80 ? "perf-high" : overallRawPct >= 50 ? "perf-medium" : "perf-low";
-    document.getElementById("bsRawPerf").textContent = overallRawPct.toFixed(1) + "%";
-    document.getElementById("bsRawPerf").className = "stat-value " + rawPerfClass;
-    document.getElementById("bsRawPerfSub").textContent = `${groupLabel} branches against raw API targets`;
+    document.getElementById("bsRawPerf").textContent = overallPct.toFixed(1) + "%";
+    document.getElementById("bsRawPerf").className = "stat-value " + overallClass;
+    document.getElementById("bsRawPerfSub").textContent = `${groupLabel} branches against actual API targets`;
 
     let html = "";
-    if (branches.length === 0) html = `<div class="no-branch-data">No ${groupLabel.toLowerCase()} branches found</div>`;
-    else {
+    if (!branches.length) {
+      html = `<div class="no-branch-data">No ${groupLabel.toLowerCase()} branches found</div>`;
+    } else {
       branches.forEach(b => {
         const tier = !b.hasData ? "none" : b.pct >= 80 ? "high" : b.pct >= 50 ? "medium" : "low";
         const barWidth = b.hasData ? Math.min(b.pct, 100).toFixed(1) : 0;
-        // Today filter: show the API-published dailySalesScore / dailySalesTarget for today.
-        // Any other filter: mirror the big card percentage (raw netSales / raw API target for the selected range).
-        let apiScore, apiTarget;
-        if (isTodayFilter) {
-          apiScore = b.todayApiMetrics ? b.todayApiMetrics.score : null;
-          apiTarget = b.todayApiMetrics ? b.todayApiMetrics.target : null;
-        } else {
-          apiScore = b.hasData ? b.pct : null;
-          apiTarget = b.hasData ? b.originalApiTarget : null;
+        let apiScore = b.hasData ? b.pct : null;
+        let apiTarget = b.hasData ? b.target : null;
+        if (isTodayFilter && b.todayApiMetrics) {
+          apiScore = b.todayApiMetrics.score;
+          apiTarget = b.todayApiMetrics.target;
         }
-        const rawPctColor = apiScore === null ? "#64748b" : apiScore >= 80 ? "#22c55e" : apiScore >= 50 ? "#facc15" : "#ef4444";
-        const displayMultiplier = getTargetMultiplier(formatDate(getToday()), getBranchIdByName(b.name));
-        const isSpecialDay = b.hasData && displayMultiplier !== 1;
-        const isDouble = b.hasData && displayMultiplier === 1.5;
-
-        let deficitHTML = '';
+        const scoreColor = apiScore === null ? "#64748b" : apiScore >= 80 ? "#22c55e" : apiScore >= 50 ? "#facc15" : "#ef4444";
+        const deficit = b.target - b.netSales;
+        let deficitHTML = "";
         if (b.hasData) {
-          const effectiveDeficit = b.effectiveTarget - b.netSales;
-          const baseDeficit = b.originalApiTarget - b.netSales;
-          deficitHTML = '<div class="branch-deficit-info">';
-          if (isSpecialDay) {
-            if (effectiveDeficit > 0) deficitHTML += `Deficit (Special): <span class="deficit-val">${formatFullCurrency(effectiveDeficit)}</span><br>`;
-            else if (effectiveDeficit < 0) deficitHTML += `Surplus (Special): <span class="surplus-val">${formatFullCurrency(Math.abs(effectiveDeficit))}</span><br>`;
-          }
-          if (baseDeficit > 0) deficitHTML += `Deficit (Raw): <span class="deficit-val">${formatFullCurrency(baseDeficit)}</span>`;
-          else if (baseDeficit < 0) deficitHTML += `Surplus (Raw): <span class="surplus-val">${formatFullCurrency(Math.abs(baseDeficit))}</span>`;
-          deficitHTML += '</div>';
-        }
-
-        let incrementHTML = '';
-        const incInfo = getIncrementInfo(b.name);
-        if (incInfo && incInfo.hasData && isCurrentWeek(formatDate(getToday()))) {
-          const incPctDisplay = (incInfo.increment * 100).toFixed(0);
-          incrementHTML = `
-            <div style="margin-top:8px; border-top:1px dashed #334155; padding-top:6px; font-size:10px; line-height:1.6; color:#64748b;">
-              <span style="color:#ba9305; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Calculated Target</span><br>
-              Wtd Avg: ${incInfo.week1AvgPct.toFixed(1)}% · +${incPctDisplay}%<br>
-              Required: <span style="color:#38bdf8; font-weight:600;">${formatFullCurrency(incInfo.newDailyTarget * (isDouble ? 1.5 : 1))}</span><br>
-              ${(() => { const cumulativeInfo = getCumulativeTargetInfo(b.name, incInfo.newDailyTarget); return `Incentive Deficit: <span style="color:${cumulativeInfo.stillNeeded > 0 ? '#ef4444' : '#22c55e'}; font-weight:700;">${formatFullCurrency(cumulativeInfo.stillNeeded)}</span>`; })()}
-            </div>`;
+          deficitHTML = deficit > 0
+            ? `<div class="branch-deficit-info">Deficit: <span class="deficit-val">${formatFullCurrency(deficit)}</span></div>`
+            : deficit < 0
+              ? `<div class="branch-deficit-info">Surplus: <span class="surplus-val">${formatFullCurrency(Math.abs(deficit))}</span></div>`
+              : `<div class="branch-deficit-info"><span class="surplus-val">Actual target met</span></div>`;
         }
 
         html += `
           <div class="b-card tier-${tier}" data-name="${b.name.toLowerCase()}">
             <div class="b-card-name">${b.name}</div>
             <div class="b-card-pct ${b.hasData ? "perf-" + tier : ""}">${b.hasData ? b.pct.toFixed(1) + "%" : "—"}</div>
-            <div class="b-card-detail">${b.hasData ? formatFullCurrency(b.netSales) + " of " + formatFullCurrency(b.effectiveTarget) : "No data available"}</div>
-            ${b.hasData && isSpecialDay ? `<div class="b-card-detail" style="margin-top: 4px; font-size: 11px; color: ${isDouble ? '#ba9305' : '#38bdf8'}; font-weight:700;">${isDouble ? 'DOUBLE GIFTING' : 'SPECIAL TARGET'} ACTIVE</div>` : ""}
-            <div style="font-size: 20px; font-weight: bold; color: ${rawPctColor}; margin-top: 6px;">
-              ${apiScore !== null ? `Actual Score: ${apiScore.toFixed(1)}% (Target: ${apiTarget !== null ? formatFullCurrency(apiTarget) : "Not provided by API"})` : (isTodayFilter ? "Actual Score: No today's API data" : "Actual Score: No data for selected range")}
+            <div class="b-card-detail">${b.hasData ? formatFullCurrency(b.netSales) + " of " + formatFullCurrency(b.target) : "No data available"}</div>
+            <div style="font-size:20px;font-weight:bold;color:${scoreColor};margin-top:6px;">
+              ${apiScore !== null ? `Actual Score: ${apiScore.toFixed(1)}% (Target: ${apiTarget !== null ? formatFullCurrency(apiTarget) : "Not provided by API"})` : "Actual Score: No data for selected range"}
             </div>
             ${deficitHTML}
-            ${incrementHTML}
             <div class="b-card-bar"><div class="b-card-bar-fill bar-${tier}" style="width:${barWidth}%"></div></div>
           </div>`;
       });
@@ -1639,20 +1178,17 @@
     const selectedBranchName = selectedBranch ? (branchNames[selectedBranch] || "") : "";
     const processed = aggregateSalesPeople(startDate, endDate, selectedBranch);
     processed.sort((a, b) => b.score - a.score);
-    const totalOrders = processed.reduce((s, r) => s + Number(r.totalDaysCustomers || 0), 0);
+
+    const totalOrders = processed.reduce((sum, r) => sum + Number(r.totalDaysCustomers || 0), 0);
     const activeCount = processed.length;
     const selectedBranches = selectedBranch ? [selectedBranchName] : Object.values(branchNames);
     const branchAggregated = aggregateBranches(startDate, endDate);
-    const selectedBranchSet = new Set(selectedBranches.map(n => n.toLowerCase().trim()));
+    const selectedBranchSet = new Set(selectedBranches.map(name => name.toLowerCase().trim()));
     const relevantBranches = branchAggregated.filter(b => selectedBranchSet.has(b.name.toLowerCase().trim()));
-    const branchEffectiveTarget = relevantBranches.reduce((s, b) => s + b.effectiveTarget, 0);
-    const branchOriginalApiTarget = relevantBranches.reduce((s, b) => s + b.originalApiTarget, 0);
-    const branchNetSales = relevantBranches.reduce((s, b) => s + b.netSales, 0);
-    const branchPerfPct = branchEffectiveTarget > 0 ? (branchNetSales / branchEffectiveTarget) * 100 : 0;
-    const branchRawPct = branchOriginalApiTarget > 0 ? (branchNetSales / branchOriginalApiTarget) * 100 : 0;
-    const deficit = branchEffectiveTarget - branchNetSales;
-    const eightyPctTarget = branchEffectiveTarget * 0.8;
-    const deficitBelow80 = eightyPctTarget - branchNetSales;
+    const actualTarget = relevantBranches.reduce((sum, b) => sum + b.target, 0);
+    const netSales = relevantBranches.reduce((sum, b) => sum + b.netSales, 0);
+    const performancePct = actualTarget > 0 ? (netSales / actualTarget) * 100 : 0;
+    const targetGap = actualTarget - netSales;
 
     document.getElementById("statOrders").textContent = totalOrders.toLocaleString();
     document.getElementById("statOrdersSub").textContent = selectedBranch ? `from ${selectedBranchName}` : "across all branches";
@@ -1662,70 +1198,28 @@
     const deficitEl = document.getElementById("statDeficit");
     const deficitLabelEl = document.getElementById("deficitLabel");
     const deficitSubEl = document.getElementById("statDeficitSub");
-    if (deficitBelow80 > 0) {
-      deficitLabelEl.textContent = "Deficit Below 80%";
-      deficitEl.className = "stat-value perf-low";
-      deficitEl.textContent = "KES " + formatCurrency(deficitBelow80);
-      deficitSubEl.textContent = `to reach ${formatFullCurrency(eightyPctTarget)} (80% target)`;
-    } else {
-      deficitLabelEl.textContent = "Above 80% Target";
-      deficitEl.className = "stat-value perf-high";
-      deficitEl.textContent = "KES " + formatCurrency(Math.abs(deficitBelow80));
-      deficitSubEl.textContent = "minimum threshold met";
-    }
+    deficitLabelEl.textContent = targetGap > 0 ? "Actual Target Deficit" : "Above Actual Target";
+    deficitEl.className = "stat-value " + (targetGap > 0 ? "perf-low" : "perf-high");
+    deficitEl.textContent = "KES " + formatCurrency(Math.abs(targetGap));
+    deficitSubEl.textContent = targetGap > 0 ? `remaining against ${formatFullCurrency(actualTarget)}` : "actual API target achieved";
 
-    const perfClass = branchPerfPct >= 80 ? "perf-high" : branchPerfPct >= 50 ? "perf-medium" : "perf-low";
+    const perfClass = performancePct >= 80 ? "perf-high" : performancePct >= 50 ? "perf-medium" : "perf-low";
     const perfEl = document.getElementById("branchPerfValue");
-    perfEl.textContent = branchPerfPct.toFixed(1) + "%";
+    perfEl.textContent = performancePct.toFixed(1) + "%";
     perfEl.className = "value " + perfClass;
-    const rawPctColor = branchRawPct >= 80 ? "#22c55e" : branchRawPct >= 50 ? "#facc15" : "#ef4444";
-    let detailHTML = `${formatFullCurrency(branchNetSales)} of ${formatFullCurrency(branchEffectiveTarget)} target<br>`;
-    const displayMultiplier = getTargetMultiplier(formatDate(getToday()), getBranchIdByName(selectedBranchName));
-    if (displayMultiplier !== 1) {
-      const isDouble = displayMultiplier === 1.5;
-      detailHTML += `<div style="margin-top:8px; font-size:11px; font-weight:700; color:${isDouble ? '#ba9305' : '#38bdf8'}; text-transform:uppercase; letter-spacing:0.5px;">${isDouble ? 'DOUBLE GIFTING' : 'SPECIAL TARGET'} ACTIVE</div>`;
-      detailHTML += `<div style="font-size:20px; font-weight:bold; color:${rawPctColor}; margin-top:4px;">Actual Score: ${branchRawPct.toFixed(1)}% (Raw: ${formatFullCurrency(branchOriginalApiTarget)})</div><br>`;
-    } else {
-      detailHTML += `<div style="font-size:20px; font-weight:bold; color:${rawPctColor}; margin-top:4px;">Actual Score: ${branchRawPct.toFixed(1)}% (Raw: ${formatFullCurrency(branchOriginalApiTarget)})</div><br>`;
-    }
-    const baseDeficit = branchOriginalApiTarget - branchNetSales;
-    if (deficit > 0) detailHTML += `Deficit on Special Target: <span class="deficit">${formatFullCurrency(deficit)}</span>`;
-    else if (deficit < 0) detailHTML += `Surplus on Special Target: <span class="surplus">${formatFullCurrency(Math.abs(deficit))}</span>`;
-    else detailHTML += `<span class="surplus">Special Target met exactly</span>`;
-    detailHTML += `<br>`;
-    if (baseDeficit > 0) detailHTML += `Deficit on Raw Target: <span class="deficit">${formatFullCurrency(baseDeficit)}</span>`;
-    else if (baseDeficit < 0) detailHTML += `Surplus on Raw Target: <span class="surplus">${formatFullCurrency(Math.abs(baseDeficit))}</span>`;
-    else detailHTML += `<span class="surplus">Raw Target met exactly</span>`;
+
+    let detailHTML = `${formatFullCurrency(netSales)} of ${formatFullCurrency(actualTarget)} actual API target<br>`;
+    if (targetGap > 0) detailHTML += `Deficit: <span class="deficit">${formatFullCurrency(targetGap)}</span>`;
+    else if (targetGap < 0) detailHTML += `Surplus: <span class="surplus">${formatFullCurrency(Math.abs(targetGap))}</span>`;
+    else detailHTML += `<span class="surplus">Actual target met exactly</span>`;
     document.getElementById("branchPerfDetail").innerHTML = detailHTML;
 
     const bar = document.getElementById("branchPerfBar");
-    const barPct = Math.min(branchPerfPct, 100);
-    bar.style.width = barPct + "%";
-    bar.style.background = branchPerfPct >= 80 ? "linear-gradient(90deg, #16a34a, #22c55e)" : branchPerfPct >= 50 ? "linear-gradient(90deg, #ca8a04, #facc15)" : "linear-gradient(90deg, #dc2626, #ef4444)";
-    document.getElementById("marker50").classList.toggle("active-marker", branchPerfPct < 50);
+    bar.style.width = Math.min(performancePct, 100) + "%";
+    bar.style.background = performancePct >= 80 ? "linear-gradient(90deg, #16a34a, #22c55e)" : performancePct >= 50 ? "linear-gradient(90deg, #ca8a04, #facc15)" : "linear-gradient(90deg, #dc2626, #ef4444)";
+    document.getElementById("marker50").classList.toggle("active-marker", performancePct < 50);
     filteredData = processed;
     applySearchAndSort();
-  }
-
-  function processAndRenderIndividual() {
-    if (!allRawData.length) return;
-    const { startDate, endDate } = getDateRange();
-    const selectedBranch = branchSelect.value;
-    const processed = aggregateIndividuals(startDate, endDate, selectedBranch);
-    processed.sort((a, b) => b.score - a.score);
-
-    const totalActive = processed.length;
-    const totalTarget = processed.reduce((s, r) => s + r.calculatedTarget, 0);
-    const totalSales = processed.reduce((s, r) => s + r.netValue, 0);
-    const totalDeficit = totalTarget - totalSales;
-
-    document.getElementById("indActive").textContent = totalActive;
-    document.getElementById("indTarget").textContent = "KES " + formatCurrency(totalTarget);
-    document.getElementById("indDeficit").textContent = "KES " + formatCurrency(Math.abs(totalDeficit));
-    document.getElementById("indDeficit").className = "stat-value " + (totalDeficit > 0 ? "perf-low" : "perf-high");
-
-    indFilteredData = processed;
-    applySearchAndSortIndividual();
   }
 
   function getSortValue(item, key) {
@@ -1784,66 +1278,7 @@
     tbody.innerHTML = html;
   }
 
-  /* ── Individual View Sorting & Rendering ────────────────── */
-  function getSortValueIndividual(item, key) {
-    switch (key) {
-      case "name": return (item.salesPersonName || "").toLowerCase();
-      case "branch": return (item.branchName || "").toLowerCase();
-      case "histSales": return item.histSales;
-      case "ratio": return item.ratio;
-      case "score": return item.score;
-      case "value": return item.netValue;
-      case "calculatedTarget": return item.calculatedTarget;
-      case "deficit": return item.calculatedDeficit;
-      default: return 0;
-    }
-  }
-
-  function sortDataIndividual(data) {
-    const { key, dir } = indCurrentSort;
-    const sorted = [...data];
-    sorted.sort((a, b) => {
-      const va = getSortValueIndividual(a, key); const vb = getSortValueIndividual(b, key);
-      if (typeof va === "string") return dir === "asc" ? va.localeCompare(vb) : -va.localeCompare(vb);
-      return dir === "asc" ? va - vb : vb - va;
-    });
-    return sorted;
-  }
-
-  function applySearchAndSortIndividual() {
-    const q = document.getElementById("indSearchBox").value.toLowerCase().trim();
-    let data = indFilteredData;
-    if (q) data = data.filter(d => (d.salesPersonName || "").toLowerCase().includes(q) || (d.branchName || "").toLowerCase().includes(q));
-    indDisplayedData = sortDataIndividual(data);
-    renderTableIndividual(indDisplayedData);
-  }
-
-  function renderTableIndividual(data) {
-    const tbody = document.getElementById("indTableBody");
-    document.getElementById("indTableCount").textContent = data.length + (data.length === 1 ? " person" : " people");
-    if (!data.length) { tbody.innerHTML = `<tr class="no-data-row"><td colspan="9">No individual data found for the selected range</td></tr>`; return; }
-    let html = "";
-    data.forEach((item, i) => {
-      const sales = Number(item.score) || 0;
-      const value = Number(item.netValue) || 0;
-      const target = Number(item.calculatedTarget) || 0;
-      const deficit = Number(item.calculatedDeficit) || 0;
-      const histSales = Number(item.histSales) || 0;
-      const ratio = Number(item.ratio) || 0;
-      const pctClass = sales >= 80 ? "pct-high" : sales >= 50 ? "pct-medium" : "pct-low";
-      const rankClass = i < 3 ? "rank top3" : "rank";
-      let deficitHTML;
-      if (deficit > 0) deficitHTML = `<span class="kes">KES</span> <span class="deficit-val">${formatValue(deficit)}</span>`;
-      else if (deficit < 0) deficitHTML = `<span class="kes">KES</span> <span class="surplus-val">${formatValue(Math.abs(deficit))}</span>`;
-      else deficitHTML = `<span class="surplus-val" style="color:#22c55e;">On Target</span>`;
-      html += `<tr><td class="${rankClass}">${i + 1}</td><td class="sales-name">${item.salesPersonName}</td><td class="branch-cell">${item.branchName}</td><td class="value-cell"><span class="kes">KES</span> ${formatValue(histSales)}</td><td style="text-align:center;">${ratio.toFixed(1)}%</td><td style="text-align:center;"><span class="pct-badge ${pctClass}">${sales.toFixed(1)}%</span></td><td class="value-cell"><span class="kes">KES</span> ${formatValue(value)}</td><td class="value-cell"><span class="kes">KES</span> ${formatValue(target)}</td><td class="deficit-cell">${deficitHTML}</td></tr>`;
-    });
-    tbody.innerHTML = html;
-  }
-
   const sortLabels = { name: "Name", branch: "Branch", score: "Sales %", orders: "Orders", value: "Order Value", deficit: "Sales Deficit" };
-
-  const indSortLabels = { name: "Name", branch: "Branch", histSales: "Last Month Sales", ratio: "Ratio", score: "Achievement %", value: "Today's Sales", calculatedTarget: "Calc. Target", deficit: "Deficit" };
   function updateSortHeaders() {
     document.querySelectorAll("#telesalesView thead th.sortable").forEach(th => {
       const key = th.dataset.sort;
@@ -1853,17 +1288,6 @@
     const hint = document.getElementById("sortHint");
     const arrow = currentSort.dir === "asc" ? "↑" : "↓";
     hint.textContent = `Sorted by ${sortLabels[currentSort.key]} ${arrow}`;
-  }
-
-  function updateSortHeadersIndividual() {
-    document.querySelectorAll("#individualView thead th.sortable").forEach(th => {
-      const key = th.dataset.sort;
-      th.classList.remove("active-sort", "sort-asc", "sort-desc");
-      if (key === indCurrentSort.key) th.classList.add("active-sort", indCurrentSort.dir === "asc" ? "sort-asc" : "sort-desc");
-    });
-    const hint = document.getElementById("indSortHint");
-    const arrow = indCurrentSort.dir === "asc" ? "↑" : "↓";
-    hint.textContent = `Sorted by ${indSortLabels[indCurrentSort.key]} ${arrow}`;
   }
 
   document.querySelectorAll("#telesalesView thead th.sortable").forEach(th => {
@@ -1876,21 +1300,11 @@
     });
   });
 
-  document.querySelectorAll("#individualView thead th.sortable").forEach(th => {
-    th.addEventListener("click", () => {
-      const key = th.dataset.sort;
-      if (indCurrentSort.key === key) indCurrentSort.dir = indCurrentSort.dir === "desc" ? "asc" : "desc";
-      else { indCurrentSort.key = key; indCurrentSort.dir = (key === "score" || key === "value" || key === "calculatedTarget" || key === "deficit" || key === "histSales" || key === "ratio") ? "desc" : "asc"; }
-      updateSortHeadersIndividual();
-      applySearchAndSortIndividual();
-    });
-  });
 
   function refreshFromCachedData() {
     if (!allRawData.length && !branchPerfData.length) return;
     processAndRender();
     if (currentView === "branches") renderBranchView();
-    if (currentView === "individual") processAndRenderIndividual();
   }
 
   document.getElementById("dateSelect").addEventListener("change", () => {
@@ -1925,9 +1339,7 @@
 
   branchSelect.addEventListener("change", () => {
     currentSort = { key: "score", dir: "desc" };
-    indCurrentSort = { key: "score", dir: "desc" };
     updateSortHeaders();
-    updateSortHeadersIndividual();
     refreshFromCachedData();
   });
 
@@ -1937,15 +1349,11 @@
     searchDebounce = setTimeout(applySearchAndSort, 150);
   });
 
-  document.getElementById("indSearchBox").addEventListener("input", () => {
-    applySearchAndSortIndividual();
-  });
 
   /* ── Initial load ────────────────────────────────────────── */
   syncDateInputsFromPreset("today");
   toggleCustomDateRange(false);
   updateSortHeaders();
-  updateSortHeadersIndividual();
   loadAllData();
 
   setInterval(() => { if (!isLoading) loadAllData(); }, AUTO_REFRESH_MS);
